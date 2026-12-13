@@ -1,1 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ViralAI Studio — Free TikTok & Shorts Script Generator</title>
+    <script src="https://puter.com"></script>
+    <script src="https://unpkg.com"></script>
+    <style>
+        :root {
+            --bg: #090d16;
+            --card: #131b2e;
+            --accent: #0088cc;
+            --gold: #f59e0b;
+            --green: #10b981;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.5; }
+        .container { max-width: 680px; margin: 0 auto; }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 12px 0 20px; border-bottom: 1px solid #1e293b; margin-bottom: 20px; gap: 10px; flex-wrap: wrap; }
+        .brand { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.5px; }
+        .brand span { color: var(--gold); }
+        .lang-btn { background: #1e293b; color: var(--text); border: 1px solid #334155; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
+        .card { background: var(--card); border-radius: 16px; padding: 20px; margin-bottom: 16px; border: 1px solid #1e293b; }
+        .stats { display: flex; justify-content: space-between; align-items: center; background: #090d16; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 0.9rem; }
+        .badge { background: rgba(245, 158, 11, 0.15); color: var(--gold); padding: 4px 10px; border-radius: 20px; font-weight: 700; font-size: 0.8rem; }
+        label { display: block; color: var(--muted); font-size: 0.9rem; margin-bottom: 8px; }
+        select, textarea { width: 100%; background: #090d16; border: 1px solid #334155; color: var(--text); padding: 12px; border-radius: 10px; font-size: 1rem; margin-bottom: 14px; }
+        textarea { min-height: 90px; resize: vertical; }
+        .btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 14px; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .btn:hover { opacity: 0.9; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; margin-top: 10px; }
+        .btn-green { background: var(--green); color: #000; margin-top: 10px; font-size: 0.9rem; padding: 10px; }
+        #output { background: #090d16; border: 1px solid #334155; padding: 16px; border-radius: 12px; white-space: pre-wrap; margin-top: 16px; display: none; font-size: 0.95rem; }
+        .pay-box { display: none; background: rgba(245, 158, 11, 0.08); border: 1px solid var(--gold); border-radius: 12px; padding: 16px; margin-top: 16px; text-align: center; }
+        .footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 24px; }
+        .footer a { color: var(--accent); text-decoration: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="brand">Viral<span>AI</span> Studio</div>
+        <div style="display:flex; gap:8px; align-items:center;">
+            <button class="lang-btn" onclick="toggleLang()" id="lang-toggle">RU / EN</button>
+            <div id="ton-connect"></div>
+        </div>
+    </header>
 
+    <div class="stats">
+        <span id="txt-credits">Free Generations Left: <strong id="credits">2</strong></span>
+        <span class="badge" id="plan-status">FREE TIER</span>
+    </div>
+
+    <div class="card">
+        <label id="txt-select-label">Choose Tool:</label>
+        <select id="tool-type">
+            <option value="tiktok">🎬 Viral TikTok / Shorts Script + AI Video Prompts</option>
+            <option value="sidehustle">💸 Zero-Investment Online Income Plan (Step-by-Step)</option>
+            <option value="seo">🚀 YouTube / TikTok Viral Title, Description & Hashtags</option>
+        </select>
+
+        <label id="txt-input-label">Enter your topic or idea:</label>
+        <textarea id="prompt-input" placeholder="Example: A tiny kitten in a glass astronaut suit presses a red button..."></textarea>
+
+        <button class="btn" id="gen-btn" onclick="generateContent()">⚡ Generate Now</button>
+
+        <div class="pay-box" id="paywall">
+            <h3 style="color:var(--gold); margin-bottom:6px;" id="txt-limit-title">Free Limit Reached!</h3>
+            <p style="font-size:0.9rem; color:var(--muted); margin-bottom:12px;" id="txt-limit-desc">
+                Unlock <strong>20 PRO Generations</strong> instantly via TON Wallet. Powered by <strong>FRS Token</strong>.
+            </p>
+            <button class="btn btn-gold" onclick="unlockPro()" id="txt-pay-btn">💎 Unlock 20 PRO Credits (0.1 TON)</button>
+            <button class="btn btn-green" onclick="shareBonus()" id="txt-share-btn">🎁 Get +1 Free Credit (Copy Share Link)</button>
+            <p style="font-size:0.8rem; color:var(--muted); margin-top:10px;">
+                Need FRS? <a href="https://ston.fi" target="_blank" style="color:var(--gold);">Buy FRS on STON.fi DEX</a>
+            </p>
+        </div>
+
+        <div id="output"></div>
+        <button class="btn btn-green" id="copy-btn" style="display:none;" onclick="copyResult()">📋 Copy Result</button>
+    </div>
+
+    <div class="footer">
+        Powered by <strong>FRS Token (TON)</strong> • Contract: <code>EQBbPTzRsFYRUggAHCCshHB5Geq3hL81irZXp76_CTH7J-FR</code><br>
+        <a href="https://tonviewer.com" target="_blank">View on Tonviewer</a>
+    </div>
+</div>
+
+<script>
+    const WALLET_ADDRESS = "UQAS3rYRaSgvySOkxJ-kxIsR-EZ_Sc5sm0fLukrHIw0U9QOW";
+    let lang = 'en';
+    let credits = parseInt(localStorage.getItem('viral_ai_credits') || '2');
+    let sharedUsed = localStorage.getItem('viral_ai_shared') === 'true';
+
+    const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+        manifestUrl: 'https://github.io',
+        buttonRootId: 'ton-connect'
+    });
+
+    const i18n = {
+        en: {
+            credits: "Generations Left: ",
+            selectLabel: "Choose Tool:",
+            inputLabel: "Enter your topic or idea:",
+            genBtn: "⚡ Generate Now",
+            limitTitle: "Free Limit Reached!",
+            limitDesc: "Unlock 20 PRO Generations instantly via TON Wallet. Powered by FRS Token.",
+            payBtn: "💎 Unlock 20 PRO Credits (0.1 TON)",
+            shareBtn: "🎁 Get +1 Free Credit (Share Link)",
+            copyBtn: "📋 Copy Result"
+        },
+        ru: {
+            credits: "Доступно генераций: ",
+            selectLabel: "Выберите инструмент:",
+            inputLabel: "Введите тему или задачу:",
+            genBtn: "⚡ Сгенерировать сейчас",
+            limitTitle: "Бесплатный лимит исчерпан!",
+            limitDesc: "Откройте 20 PRO-генераций через кошелек TON. Поддержка токена FRS.",
+            payBtn: "💎 Открыть 20 PRO-кредитов (0.1 TON)",
+            shareBtn: "🎁 Получить +1 кредит бесплатно (Поделиться)",
+            copyBtn: "📋 Скопировать результат"
+        }
+    };
+
+    function toggleLang() {
+        lang = lang === 'en' ? 'ru' : 'en';
+        updateTexts();
+    }
+
+    function updateTexts() {
+        const t = i18n[lang];
+        document.getElementById('txt-credits').innerHTML = `${t.credits}<strong id="credits">${credits}</strong>`;
+        document.getElementById('txt-select-label').innerText = t.selectLabel;
+        document.getElementById('txt-input-label').innerText = t.inputLabel;
+        document.getElementById('gen-btn').innerText = t.genBtn;
+        document.getElementById('txt-limit-title').innerText = t.limitTitle;
+        document.getElementById('txt-limit-desc').innerText = t.limitDesc;
+        document.getElementById('txt-pay-btn').innerText = t.payBtn;
+        document.getElementById('txt-share-btn').innerText = t.shareBtn;
+        document.getElementById('copy-btn').innerText = t.copyBtn;
+        document.getElementById('paywall').style.display = credits <= 0 ? 'block' : 'none';
+        if (credits > 2) document.getElementById('plan-status').innerText = "PRO ACTIVE";
+    }
+
+    async function generateContent() {
+        if (credits <= 0) {
+            document.getElementById('paywall').style.display = 'block';
+            return;
+        }
+        const input = document.getElementById('prompt-input').value.trim();
+        if (!input) return alert(lang === 'en' ? "Please enter a topic!" : "Введите тему!");
+
+        const type = document.getElementById('tool-type').value;
+        const btn = document.getElementById('gen-btn');
+        const out = document.getElementById('output');
+        const copyBtn = document.getElementById('copy-btn');
+
+        btn.disabled = true;
+        btn.innerText = lang === 'en' ? "⏳ AI is working..." : "⏳ ИИ генерирует...";
+        out.style.display = 'block';
+        out.innerText = lang === 'en' ? "Generating..." : "Генерация...";
+        copyBtn.style.display = 'none';
+
+        let prompt = "";
+        if (type === 'tiktok') {
+            prompt = `Act as a viral TikTok & YouTube Shorts producer. Create a 15-second viral video script (4 scenes) with high-retention visual prompts in English for AI video generators (Kling/Hailuo, no text in video), plus a catchy English caption and 10 trending hashtags. Topic: ${input}`;
+        } else if (type === 'sidehustle') {
+            prompt = `Give 3 realistic, zero-investment online income methods available worldwide today based on this request, with a 3-step action plan and scam warnings. Respond in ${lang === 'en' ? 'English' : 'Russian'}. Request: ${input}`;
