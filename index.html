@@ -2,62 +2,715 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ViralAI Studio</title>
-<script src="https://puter.com"></script>
-<script src="https://unpkg.com"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d16">
+
+<title>ViralAI Studio — AI Content Generator</title>
+
+<script src="https://js.puter.com/v2/"></script>
+<script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+
 <style>
-body{background:#090d16;color:#f1f5f9;font-family:sans-serif;padding:16px;max-width:650px;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.box{background:#131b2e;padding:18px;border-radius:14px;border:1px solid #1e293b}
-select,textarea{width:100%;background:#090d16;color:#fff;border:1px solid #334155;padding:10px;border-radius:8px;margin:8px 0 12px}
-button{width:100%;padding:12px;border:0;border-radius:10px;font-weight:700;cursor:pointer;margin-top:8px}
-.b1{background:#0088cc;color:#fff}.b2{background:#f59e0b;color:#000}.b3{background:#10b981;color:#000}
-pre{background:#090d16;padding:12px;border-radius:8px;white-space:pre-wrap;margin-top:12px;display:none}
+:root {
+  --bg:#090d16;
+  --card:#131b2e;
+  --blue:#168bd2;
+  --gold:#f5b544;
+  --green:#20c997;
+  --text:#f1f5f9;
+  --muted:#9aabc2;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:Arial,sans-serif;
+}
+
+body {
+  background:var(--bg);
+  color:var(--text);
+  padding:20px;
+  line-height:1.6;
+}
+
+.container {
+  max-width:760px;
+  margin:auto;
+}
+
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  padding:15px 0 25px;
+  border-bottom:1px solid #26344d;
+  margin-bottom:25px;
+}
+
+.logo {
+  font-size:27px;
+  font-weight:900;
+}
+
+.logo span {
+  color:var(--gold);
+}
+
+button {
+  cursor:pointer;
+  border:none;
+  border-radius:10px;
+  padding:13px 17px;
+  font-size:15px;
+  font-weight:bold;
+}
+
+.lang {
+  background:#26344d;
+  color:white;
+}
+
+.card {
+  background:var(--card);
+  border:1px solid #26344d;
+  border-radius:17px;
+  padding:22px;
+  margin-bottom:20px;
+}
+
+.stats {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  background:#090d16;
+  padding:13px;
+  border-radius:10px;
+  margin-bottom:20px;
+}
+
+.badge {
+  color:var(--gold);
+  font-weight:bold;
+}
+
+label {
+  display:block;
+  color:var(--muted);
+  margin:15px 0 8px;
+}
+
+select,textarea {
+  width:100%;
+  background:#090d16;
+  border:1px solid #3b4d68;
+  border-radius:10px;
+  padding:13px;
+  color:white;
+  font-size:16px;
+}
+
+textarea {
+  min-height:130px;
+  resize:vertical;
+}
+
+.primary {
+  width:100%;
+  background:var(--blue);
+  color:white;
+  margin-top:17px;
+}
+
+.primary:disabled {
+  opacity:.5;
+}
+
+.secondary {
+  width:100%;
+  background:var(--green);
+  color:#062b21;
+  margin-top:12px;
+}
+
+#output {
+  display:none;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  background:#090d16;
+  border:1px solid #3b4d68;
+  border-radius:12px;
+  padding:18px;
+  margin-top:20px;
+}
+
+.notice {
+  color:var(--muted);
+  font-size:13px;
+  margin-top:15px;
+}
+
+.footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+  margin:30px 0;
+}
+
+a {
+  color:#69baf0;
+}
+
+@media(max-width:500px) {
+  body {padding:12px}
+  .card {padding:15px}
+}
 </style>
 </head>
+
 <body>
-<div class="top"><b>Viral<span style="color:#f59e0b">AI</span></b><div id="tc"></div></div>
-<div class="box">
-<div>Credits: <b id="cr">2</b></div>
-<select id="md">
-<option value="tiktok">Viral TikTok / Shorts Script + AI Prompts</option>
-<option value="money">Zero-Investment Online Income Plan</option>
-<option value="seo">Viral Titles, Description & Hashtags</option>
+
+<div class="container">
+
+<header>
+
+<div class="logo">
+Viral<span>AI</span> Studio
+</div>
+
+<div style="display:flex;gap:10px;align-items:center">
+<button class="lang" id="langBtn">RU / EN</button>
+<div id="ton-connect"></div>
+</div>
+
+</header>
+
+<div class="card">
+
+<div class="stats">
+<span>
+<span id="creditsLabel">Free generations:</span>
+<strong id="credits">2</strong>
+</span>
+
+<span class="badge" id="plan">FREE</span>
+</div>
+
+<label id="toolLabel">Choose your AI tool:</label>
+
+<select id="tool">
+
+<option value="script">
+🎬 TikTok / YouTube Shorts Script
+</option>
+
+<option value="income">
+💰 Online Income Ideas
+</option>
+
+<option value="seo">
+🚀 SEO Titles and Hashtags
+</option>
+
+<option value="story">
+📖 Story and Cartoon Script
+</option>
+
+<option value="marketing">
+📈 Marketing Strategy
+</option>
+
+<option value="crypto">
+₿ Cryptocurrency Content
+</option>
+
 </select>
-<textarea id="in" rows="3" placeholder="Enter topic or idea..."></textarea>
-<button class="b1" id="gb" onclick="run()">Generate Now</button>
-<div id="pw" style="display:none;margin-top:12px;text-align:center">
-<p style="color:#f59e0b">Free limit reached! Unlock 20 PRO credits:</p>
-<button class="b2" onclick="pay()">Pay 0.1 TON via Wallet</button>
-<button class="b3" onclick="shr()">+1 Free Credit (Share Link)</button>
+
+<label id="topicLabel">
+Describe your idea:
+</label>
+
+<textarea
+id="topic"
+placeholder="Example: A futuristic city controlled by artificial intelligence..."
+></textarea>
+
+<button class="primary" id="generate">
+⚡ Generate with AI
+</button>
+
+<div id="output"></div>
+
+<button class="secondary" id="copy" hidden>
+📋 Copy Result
+</button>
+
+<p class="notice" id="notice">
+AI generation uses Puter.js. Users may need to sign in or approve usage. Availability and limits depend on Puter's current service terms.
+</p>
+
 </div>
-<pre id="out"></pre>
-<button class="b3" id="cp" style="display:none" onclick="cpy()">Copy Text</button>
+
+<div class="card">
+
+<h3 id="walletTitle">💎 TON Wallet</h3>
+
+<p class="notice" id="walletNote">
+Connect your TON wallet using the official TON Connect interface.
+No payments are collected in this version.
+</p>
+
+<p class="notice" id="walletStatus">
+Wallet not connected.
+</p>
+
 </div>
-<p style="text-align:center;font-size:12px;color:#94a3b8;margin-top:16px">FRS Token: EQBbPTzRsFYRUggAHCCshHB5Geq3hL81irZXp76_CTH7J-FR</p>
+
+<footer class="footer">
+
+<strong>ViralAI Studio</strong>
+
+<br>
+
+Powered by AI Technology
+
+<br><br>
+
+FRS Token (TON)
+
+<br>
+
+<a
+href="https://tonviewer.com/EQBbPTzRsFYRUggAHCCshHB5Geq3hL81irZXp76_CTH7J-FR"
+target="_blank"
+rel="noopener">
+View FRS Token
+</a>
+
+</footer>
+
+</div>
+
 <script>
-const W="UQAS3rYRaSgvySOkxJ-kxIsR-EZ_Sc5sm0fLukrHIw0U9QOW";
-let c=+(localStorage.getItem('vai_c')??2);
-const tc=new TON_CONNECT_UI.TonConnectUI({manifestUrl:'https://github.io'});
-const ui=()=>{document.getElementById('cr').innerText=c;document.getElementById('pw').style.display=c<=0?'block':'none';};
-async function run(){
-if(c<=0)return ui();
-const t=document.getElementById('in').value.trim();if(!t)return alert('Enter topic!');
-const b=document.getElementById('gb'),o=document.getElementById('out'),m=document.getElementById('md').value;
-b.disabled=1;b.innerText='Working...';o.style.display='block';o.innerText='AI generating...';
-const p=m==='tiktok'?`Create a 15s viral Shorts script (4 scenes), English prompts for Kling/Hailuo AI, caption and 10 hashtags for: ${t}`:m==='money'?`Give 3 realistic zero-investment online income steps today for: ${t}`:`Write 5 viral titles, SEO description and 15 hashtags for: ${t}`;
-try{const r=await puter.ai.chat(p);o.innerText=r.message.content;document.getElementById('cp').style.display='block';c--;localStorage.setItem('vai_c',c);ui();}
-catch(e){o.innerText='Error, try again.';}finally{b.disabled=0;b.innerText='Generate Now';}
+
+(() => {
+
+"use strict";
+
+const MANIFEST =
+"https://deniskoba1978.github.io/viral-ai/tonconnect-manifest.json";
+
+const STORAGE = "viral_ai_credits_v3";
+
+let lang = "en";
+
+let credits = Number(localStorage.getItem(STORAGE));
+
+if (!Number.isInteger(credits) || credits < 0 || credits > 2) {
+credits = 2;
 }
-async function pay(){
-if(!tc.connected)return tc.openModal();
-try{await tc.sendTransaction({validUntil:Math.floor(Date.now()/1000)+600,messages:[{address:W,amount:'100000000'}]});c+=20;localStorage.setItem('vai_c',c);ui();alert('+20 credits added!');}
-catch(e){alert('Cancelled');}
+
+const $ = id => document.getElementById(id);
+
+const translations = {
+
+en: {
+credits:"Free generations:",
+tool:"Choose your AI tool:",
+topic:"Describe your idea:",
+generate:"⚡ Generate with AI",
+working:"⏳ AI is working...",
+copy:"📋 Copy Result",
+empty:"Please enter your idea.",
+error:"AI generation failed. Check your internet connection.",
+notice:"AI generation uses Puter.js. Users may need to sign in or approve usage. Availability and limits depend on Puter's current service terms.",
+wallet:"💎 TON Wallet",
+walletNote:"Connect your TON wallet using the official TON Connect interface. No payments are collected in this version.",
+connected:"TON wallet connected.",
+disconnected:"Wallet not connected.",
+plan:"FREE"
+},
+
+ru: {
+credits:"Бесплатных генераций:",
+tool:"Выберите инструмент ИИ:",
+topic:"Опишите свою идею:",
+generate:"⚡ Создать с помощью ИИ",
+working:"⏳ ИИ работает...",
+copy:"📋 Скопировать результат",
+empty:"Введите свою идею.",
+error:"Ошибка генерации. Проверьте интернет.",
+notice:"Генерация работает через Puter.js. Пользователю может потребоваться авторизация или подтверждение использования сервиса. Доступность и лимиты определяет Puter.",
+wallet:"💎 TON Кошелёк",
+walletNote:"Подключите TON-кошелёк через официальный интерфейс TON Connect. В этой версии платежи не принимаются.",
+connected:"TON-кошелёк подключён.",
+disconnected:"Кошелёк не подключён.",
+plan:"БЕСПЛАТНО"
 }
-function shr(){navigator.clipboard.writeText(location.href);if(!localStorage.getItem('vai_s')){c++;localStorage.setItem('vai_c',c);localStorage.setItem('vai_s','1');ui();}alert('Link copied!');}
-function cpy(){navigator.clipboard.writeText(document.getElementById('out').innerText);alert('Copied!');}
-ui();
+
+};
+
+function render() {
+
+const t = translations[lang];
+
+$("creditsLabel").textContent = t.credits;
+$("credits").textContent = credits;
+$("plan").textContent = t.plan;
+
+$("toolLabel").textContent = t.tool;
+$("topicLabel").textContent = t.topic;
+
+$("generate").textContent = t.generate;
+$("copy").textContent = t.copy;
+
+$("notice").textContent = t.notice;
+$("walletTitle").textContent = t.wallet;
+$("walletNote").textContent = t.walletNote;
+
+$("walletStatus").textContent =
+window.tonWalletConnected ? t.connected : t.disconnected;
+
+}
+
+$("langBtn").onclick = () => {
+
+lang = lang === "en" ? "ru" : "en";
+
+render();
+
+};
+
+function createPrompt(type,topic) {
+
+if(type === "script") {
+
+return `
+You are a professional viral video producer.
+
+Create a complete TikTok and YouTube Shorts production script.
+
+Topic: ${topic}
+
+Include:
+
+1. Powerful opening hook.
+2. Four cinematic scenes.
+3. Detailed English AI video prompts.
+4. Camera movements.
+5. Lighting and atmosphere.
+6. Voiceover.
+7. Sound effects.
+8. Video caption.
+9. Ten relevant hashtags.
+
+Make the video engaging and professional.
+`;
+
+}
+
+if(type === "income") {
+
+return `
+Create a realistic online income action plan.
+
+Topic: ${topic}
+
+Include:
+
+1. Three possible methods.
+2. Required skills.
+3. Free tools.
+4. Step-by-step instructions.
+5. How to find clients.
+6. Realistic expectations.
+7. Scam warnings.
+
+Do not promise guaranteed earnings.
+
+Respond in ${lang === "en" ? "English" : "Russian"}.
+`;
+
+}
+
+if(type === "seo") {
+
+return `
+Create professional SEO content.
+
+Topic: ${topic}
+
+Include:
+
+1. Five viral titles.
+2. SEO description.
+3. Fifteen relevant hashtags.
+4. Three opening hooks.
+5. Audience targeting suggestions.
+
+Respond in ${lang === "en" ? "English" : "Russian"}.
+`;
+
+}
+
+if(type === "story") {
+
+return `
+You are a professional screenwriter.
+
+Create an original animated cartoon story.
+
+Topic: ${topic}
+
+Include:
+
+1. Story title.
+2. Main characters.
+3. Character descriptions.
+4. Scene-by-scene storyboard.
+5. Dialogue.
+6. Camera directions.
+7. Visual prompts in English.
+8. Ending.
+
+Make characters visually consistent.
+Respond in ${lang === "en" ? "English" : "Russian"}.
+`;
+
+}
+
+if(type === "marketing") {
+
+return `
+You are a professional digital marketing strategist.
+
+Create a marketing strategy.
+
+Topic: ${topic}
+
+Include:
+
+1. Target audience.
+2. Positioning.
+3. Social media strategy.
+4. Content calendar.
+5. Organic traffic.
+6. Growth tactics.
+7. Monetization.
+8. Practical first steps.
+
+Respond in ${lang === "en" ? "English" : "Russian"}.
+`;
+
+}
+
+return `
+You are a cryptocurrency content specialist.
+
+Topic: ${topic}
+
+Create:
+
+1. Professional crypto project presentation.
+2. Market education content.
+3. Social media posts.
+4. Community growth strategy.
+5. Content calendar.
+6. Risk warnings.
+
+Do not invent market data or promise investment returns.
+
+Respond in ${lang === "en" ? "English" : "Russian"}.
+`;
+
+}
+
+async function generate() {
+
+const topic = $("topic").value.trim();
+
+if(!topic) {
+
+alert(translations[lang].empty);
+
+return;
+
+}
+
+if(credits <= 0) {
+
+alert(lang === "en"
+? "Free generations used."
+: "Бесплатные генерации закончились.");
+
+return;
+
+}
+
+if(!window.puter || !puter.ai) {
+
+$("output").style.display = "block";
+
+$("output").textContent =
+"Puter.js did not load. Check your internet connection.";
+
+return;
+
+}
+
+const button = $("generate");
+
+const output = $("output");
+
+button.disabled = true;
+
+button.textContent = translations[lang].working;
+
+output.style.display = "block";
+
+output.textContent = translations[lang].working;
+
+$("copy").hidden = true;
+
+try {
+
+const prompt = createPrompt(
+$("tool").value,
+topic
+);
+
+const response = await puter.ai.chat(prompt);
+
+let result = "";
+
+if(typeof response === "string") {
+
+result = response;
+
+} else if(
+response &&
+response.message &&
+typeof response.message.content === "string"
+) {
+
+result = response.message.content;
+
+} else if(
+response &&
+typeof response.text === "string"
+) {
+
+result = response.text;
+
+} else {
+
+result = JSON.stringify(response,null,2);
+
+}
+
+output.textContent = result;
+
+credits--;
+
+localStorage.setItem(STORAGE,String(credits));
+
+$("copy").hidden = false;
+
+}
+
+catch(error) {
+
+console.error(error);
+
+output.textContent = translations[lang].error;
+
+}
+
+finally {
+
+button.disabled = false;
+
+render();
+
+}
+
+}
+
+$("generate").onclick = generate;
+
+$("copy").onclick = async () => {
+
+try {
+
+await navigator.clipboard.writeText(
+$("output").textContent
+);
+
+alert(lang === "en" ? "Copied!" : "Скопировано!");
+
+}
+
+catch(error) {
+
+alert(lang === "en"
+? "Select and copy the text manually."
+: "Выделите и скопируйте текст вручную.");
+
+}
+
+};
+
+// TON CONNECT
+
+try {
+
+if(window.TON_CONNECT_UI) {
+
+const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+
+manifestUrl: MANIFEST,
+
+buttonRootId: "ton-connect"
+
+});
+
+window.tonWalletConnected = !!tonConnectUI.wallet;
+
+tonConnectUI.onStatusChange(wallet => {
+
+window.tonWalletConnected = !!wallet;
+
+render();
+
+});
+
+} else {
+
+$("walletStatus").textContent =
+"TON Connect library unavailable.";
+
+}
+
+}
+
+catch(error) {
+
+console.error("TON Connect:",error);
+
+$("walletStatus").textContent =
+"TON wallet connection unavailable.";
+
+}
+
+render();
+
+})();
+
 </script>
+
 </body>
 </html>
