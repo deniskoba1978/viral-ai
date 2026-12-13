@@ -8,3 +8,1297 @@ README.md
 package.json
 index.html
 config.json
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <title>ViralAI Studio PRO — AI Video, Voice & FRS</title>
+  <script src="https://js.puter.com/v2/"></script>
+  <script src="https://unpkg.com/@tonconnect/ui@6.2.1/dist/tonconnect-ui.min.js"></script>
+  <style>
+    :root{--bg:#080d17;--panel:#121d30;--panel2:#0c1525;--line:#2a3b56;--text:#edf4ff;--muted:#9aacc5;--blue:#168bd2;--cyan:#36c7d0;--gold:#f3bd55;--green:#1fc795;--red:#f07070}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#142844 0,#080d17 42%);color:var(--text);font:15px/1.55 Arial,sans-serif;padding:18px}
+    .wrap{max-width:1160px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:12px 0 22px;border-bottom:1px solid var(--line);margin-bottom:22px}
+    .brand{font-size:28px;font-weight:900;letter-spacing:.3px}.brand span{color:var(--gold)}.header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    h2,h3{margin:0 0 10px}h2{font-size:22px}h3{font-size:18px}.sub{color:var(--muted);margin:0 0 16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:linear-gradient(160deg,#15243a,#101a2b);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 8px 30px #0002}
+    label{display:block;color:#c4d2e5;font-size:14px;margin:12px 0 7px}input,select,textarea{width:100%;border:1px solid #3b506d;background:#091323;color:var(--text);border-radius:10px;padding:11px 12px;font:inherit}textarea{min-height:125px;resize:vertical}input[type=file]{padding:9px}input[type=range]{padding:0;accent-color:var(--cyan)}input[type=checkbox]{width:auto;accent-color:var(--cyan)}
+    button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;font-size:14px;cursor:pointer;color:#06111b;background:var(--cyan);transition:.15s}button:hover{filter:brightness(1.08)}button:disabled{opacity:.5;cursor:wait}.primary{background:linear-gradient(90deg,#168bd2,#27b8c6);color:white}.secondary{background:#243a59;color:#eaf2ff}.gold{background:var(--gold);color:#211706}.danger{background:#512a36;color:#ffe6e6}.button-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.button-row button{flex:1}.small{font-size:12px;color:var(--muted)}.hint{background:#0a1423;border:1px solid #30445f;border-radius:10px;padding:11px 13px;color:var(--muted);font-size:13px;margin-top:12px}.status{white-space:pre-wrap;color:#bdeafa;font-size:13px;margin-top:10px;min-height:20px}.status.error{color:#ffaaaa}.pill{display:inline-block;background:#153d3e;border:1px solid #277e79;border-radius:999px;padding:4px 10px;color:#8be2d6;font-size:12px;font-weight:bold}.split{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}.scene-list{display:grid;gap:10px}.scene{background:#0a1423;border:1px solid #2b405d;border-radius:12px;padding:12px}.scene-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.scene-head strong{color:var(--gold)}.scene-fields{display:grid;grid-template-columns:1fr 120px;gap:9px}.scene textarea{min-height:66px}.scene-actions{display:flex;gap:7px;margin-top:8px}.scene-actions button{padding:7px 10px;font-size:12px}.assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:9px;margin-top:12px}.asset{background:#0a1423;border:1px solid #2d405b;border-radius:10px;overflow:hidden}.asset img{width:100%;height:85px;object-fit:cover;display:block;background:#050a12}.asset-info{padding:7px;font-size:11px;overflow-wrap:anywhere;color:var(--muted)}.asset button{margin:0 7px 7px;padding:6px 8px;font-size:11px;width:calc(100% - 14px)}
+    .preview-box{position:sticky;top:12px}.canvas-wrap{display:flex;justify-content:center;background:#050912;border:1px solid #344761;border-radius:12px;padding:8px;min-height:220px}.canvas-wrap canvas{max-width:100%;max-height:590px;object-fit:contain;background:#0b1422;border-radius:6px}.meter{height:9px;border-radius:999px;background:#263851;overflow:hidden;margin-top:9px}.meter>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .2s}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.inline{display:flex;align-items:center;gap:9px}.footer{text-align:center;color:var(--muted);font-size:12px;padding:16px 0 28px}.footer a{color:#73c9f5}.hidden{display:none!important}
+    .ai-result{background:#07111e;border:1px solid #324965;border-radius:12px;padding:12px;margin-top:12px}.ai-result video{width:100%;max-height:360px;background:#000;border-radius:9px}.scene-video-preview{width:100%;max-height:180px;object-fit:contain;background:#000;border-radius:8px;margin-top:8px}.voice-list{display:grid;gap:8px;margin-top:10px}.voice-part{background:#091323;border:1px solid #344761;padding:9px;border-radius:9px}.voice-part audio{width:100%;margin-top:5px}.small-note{font-size:12px;color:#b7c6da}.pay-box{background:#0b1626;border:1px solid #52617a;border-radius:12px;padding:14px;margin-top:12px}.pay-box input{max-width:220px}.ai-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.ai-toolbar button{flex:1 1 180px}
+    @media(max-width:850px){.split{grid-template-columns:1fr}.preview-box{position:static}.grid{grid-template-columns:1fr}}
+    @media(max-width:520px){body{padding:10px}.card{padding:14px}.scene-fields,.two{grid-template-columns:1fr}.brand{font-size:24px}.button-row button{flex:1 1 100%}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Viral<span>AI</span> Studio PRO</div>
+    <div class="header-actions"><span class="pill">AI VIDEO · AI VOICE · FRS BRANDING</span><div id="ton-connect"></div></div>
+  </header>
+
+  <section class="card">
+    <h2>1. ИИ-сценарий и раскадровка</h2>
+    <p class="sub">Создайте сценарий, затем перенесите его в видеомонтаж и разбейте на сцены.</p>
+    <label for="topic">Тема будущего ролика</label>
+    <textarea id="topic" placeholder="Например: рекламный фильм о токене FRS и экосистеме FRS EMPIRE..."></textarea>
+    <div class="two">
+      <div><label for="scriptType">Тип материала</label><select id="scriptType"><option value="promo">Рекламный / презентационный ролик</option><option value="short">TikTok / YouTube Shorts</option><option value="story">Мультфильм / история</option><option value="documentary">Документальный фильм</option><option value="crypto">Криптопроект / FRS</option></select></div>
+      <div><label for="scriptLanguage">Язык сценария</label><select id="scriptLanguage"><option value="ru">Русский</option><option value="en">English</option></select></div>
+    </div>
+    <div class="button-row"><button class="primary" id="makeScript">✨ Создать сценарий с ИИ</button><button class="secondary" id="splitScript">Разбить сценарий на сцены</button><button class="secondary" id="copyScript">Скопировать сценарий</button></div>
+    <label for="script">Сценарий / текст диктора</label><textarea id="script" placeholder="Здесь появится сценарий. Его можно также вставить вручную..."></textarea>
+    <p class="status" id="aiStatus" role="status"></p>
+    <div class="hint">ИИ-сценарии, изображения, видеоклипы и озвучка вызываются через Puter.js. По модели User-Pays каждый пользователь использует собственный аккаунт/лимит Puter. Локальная загрузка файлов, наложение логотипа и монтаж выполняются в браузере. Авторское подключение не делает внешние ИИ-модели безлимитно бесплатными.</div>
+  </section>
+
+  <section class="card">
+    <h2>2. Библиотека изображений, логотипов и звука</h2>
+    <p class="sub">Добавляйте фотографии, кадры, фирменные изображения, логотип FRS в PNG с прозрачным фоном, голос и музыку. Файлы остаются на вашем компьютере.</p>
+    <div class="grid">
+      <div><label for="imageFiles">Загрузить изображения (можно несколько)</label><input id="imageFiles" type="file" accept="image/*" multiple><div class="small">PNG, JPG, WebP. Рекомендуется до 20 МБ на изображение.</div></div>
+      <div><label for="logoFile">Логотип / водяной знак</label><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="small" id="logoInfo">Логотип пока не добавлен.</div></div>
+      <div><label for="voiceFile">Голос диктора / озвучка</label><input id="voiceFile" type="file" accept="audio/*"><div class="small" id="voiceInfo">Аудиодорожка диктора не выбрана.</div></div>
+      <div><label for="musicFile">Фоновая музыка</label><input id="musicFile" type="file" accept="audio/*"><div class="small" id="musicInfo">Музыка не выбрана.</div></div>
+      <div><label for="videoFiles">Загрузить готовые видеоклипы</label><input id="videoFiles" type="file" accept="video/mp4,video/webm,video/quicktime" multiple><div class="small">MP4 / WebM / MOV, до 200 МБ на файл. Загруженные локальные клипы можно включать в длинный монтаж.</div></div>
+      <div><label for="voiceProvider">ИИ-диктор</label><select id="voiceProvider"><option value="elevenlabs">ElevenLabs — мультиязычный</option><option value="gemini">Gemini TTS</option><option value="openai">OpenAI TTS</option><option value="aws-polly">Amazon Polly</option><option value="speechify">Speechify</option></select><label for="voiceSelect">Голос</label><select id="voiceSelect"><option value="">Сначала загрузите список голосов</option></select><div class="small">Голоса загружаются из выбранного поставщика. Поддержка русского зависит от конкретного голоса.</div><button class="secondary" id="loadVoices" style="width:100%;margin-top:8px">Обновить список голосов</button></div>
+    </div>
+    <div class="pay-box">
+      <h3>ИИ-озвучка сценария</h3>
+      <p class="small">Длинный текст автоматически делится на части до 2 800 символов и озвучивается отдельно. Части можно прослушать и скачать.</p>
+      <div class="button-row"><button class="primary" id="generateVoice">🎙️ Создать ИИ-озвучку</button><button class="secondary" id="clearVoiceParts">Очистить сгенерированную озвучку</button></div>
+      <p class="status" id="voiceStatus" role="status"></p>
+      <div id="voiceParts" class="voice-list"></div>
+    </div>
+    <div class="grid">
+      <div><label for="aiImagePrompt">Создать изображение с ИИ (необязательно)</label><textarea id="aiImagePrompt" style="min-height:75px" placeholder="Например: кинематографичный золотой токен FRS на фоне футуристического города, без текста..."></textarea><button class="secondary" id="makeImage" style="width:100%;margin-top:9px">🎨 Создать картинку с ИИ</button><p class="small" id="imageAiStatus"></p></div>
+      <div><label for="logoPosition">Положение логотипа</label><select id="logoPosition"><option value="br">Справа внизу</option><option value="tr">Справа вверху</option><option value="bl">Слева внизу</option><option value="tl">Слева вверху</option><option value="center">По центру</option></select><label for="logoSize">Размер логотипа: <span id="logoSizeValue">16%</span></label><input id="logoSize" type="range" min="5" max="35" value="16"><label for="logoOpacity">Прозрачность логотипа: <span id="logoOpacityValue">90%</span></label><input id="logoOpacity" type="range" min="15" max="100" value="90"></div>
+    </div>
+    <div id="assets" class="assets"><div class="small">Изображения ещё не загружены.</div></div>
+    <div class="hint">Загруженные изображения не отправляются на сервер и не становятся публичными. Чтобы сайт запоминал ваши файлы после закрытия браузера, сохраняйте проект JSON и открывайте его позже.</div>
+  </section>
+
+  <section class="card">
+    <h2>3. Настоящая генерация видеосцен ИИ</h2>
+    <p class="sub">Генерируйте движущиеся короткие видеоклипы по описанию сцены или по загруженному изображению. Длинный фильм строится из многих отдельных сцен.</p>
+    <div class="grid">
+      <div><label for="videoModel">Модель видеогенерации</label><select id="videoModel"><option value="wan">Wan 2.7 — text/image to video</option><option value="seedance">Seedance 2.5 — до 30 секунд</option><option value="kling">Kling 4.0 — до 30 секунд</option></select></div>
+      <div><label for="clipSeconds">Длительность одного AI-клипа</label><select id="clipSeconds"><option value="5">5 секунд</option><option value="10" selected>10 секунд</option><option value="15">15 секунд</option><option value="20">20 секунд</option><option value="30">30 секунд</option></select></div>
+    </div>
+    <div class="ai-toolbar"><button class="primary" id="generateSceneVideo">🎬 Создать видео для выбранной сцены</button><button class="secondary" id="generateAllVideos">Создать видео для всех сцен по очереди</button><button class="secondary" id="testVideo">Бесплатный тестовый пример</button></div>
+    <p class="status" id="videoAiStatus" role="status"></p>
+    <div id="aiVideoResult" class="ai-result hidden"></div>
+    <div class="hint">Важно: видеомодель создаёт короткий клип за один запрос (обычно 5–30 секунд, в зависимости от модели). Для фильма 3–10 минут или до 2 часов нужно последовательно создать много сцен и собрать их в монтаж. Реальная генерация ИИ тарифицируется поставщиком Puter по выбранной модели — она не становится безлимитно бесплатной только потому, что сайт принадлежит автору.</div>
+  </section>
+
+  <section class="card">
+    <h2>4. Сборка длинного видеоролика</h2>
+    <p class="sub">Создавайте сцены, выбирайте для каждой изображение или готовый видеоклип и длительность. Общая продолжительность монтажа может достигать 120 минут.</p>
+    <div class="two">
+      <div><label for="videoFormat">Формат кадра</label><select id="videoFormat"><option value="vertical">Вертикальный 9:16 — TikTok / Reels</option><option value="horizontal" selected>Горизонтальный 16:9 — YouTube</option><option value="square">Квадратный 1:1</option></select></div>
+      <div><label for="videoQuality">Разрешение</label><select id="videoQuality"><option value="480">480p — меньше размер файла</option><option value="720" selected>720p — стандартное качество</option></select></div>
+    </div>
+    <div class="two">
+      <div><label for="globalTitle">Общий заголовок (необязательно)</label><input id="globalTitle" type="text" placeholder="Например: FRS EMPIRE — новая цифровая экосистема"></div>
+      <div><label for="globalSub">Подпись / слоган (необязательно)</label><input id="globalSub" type="text" placeholder="Играй. Исследуй. Стань частью экосистемы!"></div>
+    </div>
+    <div class="button-row"><button class="primary" id="addScene">＋ Добавить сцену</button><button class="secondary" id="autoScenes">Создать сцены из сценария</button><button class="secondary" id="saveProject">💾 Сохранить проект</button><button class="secondary" id="loadProjectBtn">📂 Открыть проект</button><input id="projectFile" class="hidden" type="file" accept="application/json,.json"></div>
+    <div class="two" style="margin-top:12px"><div class="hint" style="margin:0">Длительность проекта: <strong id="totalDuration">00:00</strong></div><div class="hint" style="margin:0">Ориентировочный размер: <strong id="estimatedSize">—</strong></div></div>
+    <div id="sceneList" class="scene-list" style="margin-top:14px"></div>
+  </section>
+
+  <section class="split">
+    <div>
+      <section class="card">
+        <h2>5. Предпросмотр и экспорт</h2>
+        <p class="sub">Предпросмотр показывает выбранную сцену. Экспорт записывает весь монтаж в реальном времени в один видеофайл.</p>
+        <div class="button-row"><button class="secondary" id="previewBtn">▶ Предпросмотр</button><button class="primary" id="exportBtn">🎬 Создать видеофайл</button><button class="danger" id="pauseBtn" disabled>Пауза</button><button class="danger" id="cancelBtn" disabled>Остановить</button></div>
+        <div class="meter"><div id="progressBar"></div></div>
+        <p class="status" id="exportStatus" role="status">Готово к монтажу.</p>
+        <div class="hint"><strong>Важно о двух часах.</strong> Запись идёт в реальном времени: ролик длиной 2 часа будет записываться примерно 2 часа. Для длинного фильма браузер должен поддерживать прямую запись на диск; вкладку нельзя закрывать или переводить компьютер в сон. Если прямой записи на диск нет, эта версия ограничивает экспорт 10 минутами, чтобы не переполнить память браузера.</div>
+      </section>
+      <section class="card">
+        <h3>6. Сохранение проекта</h3>
+        <p class="sub">Кнопка «Сохранить проект» создаёт JSON-файл с текстом, сценами, изображениями, логотипом и выбранными аудиофайлами. Храните его вместе с исходными материалами.</p>
+        <div class="hint">В этой версии можно генерировать настоящие короткие движущиеся видеосцены через ИИ, добавлять их в монтаж вместе с фото, логотипом FRS, титрами и озвучкой, а затем собирать длинный фильм. Сам рендер выполняется локально в браузере; генерация ИИ-клипов и ИИ-голоса обращается к внешним моделям и может расходовать их лимиты или баланс.</div>
+      </section>
+    </div>
+    <aside class="preview-box">
+      <section class="card">
+        <h3>Монитор видео</h3>
+        <div class="canvas-wrap"><canvas id="previewCanvas" width="1280" height="720"></canvas></div>
+        <p class="small" style="margin-top:10px">Логотип, титры, изображения и эффекты движения будут включены в итоговую запись.</p>
+      </section>
+      <section class="card">
+        <h3>Оплата в FRS</h3>
+        <p class="small">Услуги студии оплачиваются токеном FRS. TON нужен только для комиссии сети (до 0.05 TON, остаток вернётся).</p>
+        <p class="small" id="walletStatus" style="overflow-wrap:anywhere">Кошелёк не подключён.</p>
+        <p class="status" id="accessStatus" role="status"></p>
+        <label for="planSelect">Тариф</label><select id="planSelect"></select>
+        <button class="gold" id="payFrs" style="width:100%;margin-top:10px" disabled>💎 Оплатить FRS</button>
+        <p class="status" id="paymentStatus" role="status"></p>
+        <div class="button-row">
+          <a class="gold" style="display:block;text-align:center;text-decoration:none;padding:10px;border-radius:10px;background:var(--gold);color:#211706;font-weight:700;flex:1" href="https://app.ston.fi/swap?chartVisible=true&chartInterval=1w&ft=GRAM&tt=EQBbPTzRsFYRUggAHCCshHB5Geq3hL81irZXp76_CTH7J-FR" target="_blank" rel="noopener noreferrer">Купить FRS через STON.fi</a>
+          <a class="secondary" style="display:block;text-align:center;text-decoration:none;padding:10px;border-radius:10px;background:#243a59;color:#eaf2ff;flex:1" href="https://app.ston.fi/swap?chartVisible=true&chartInterval=1w&ft=EQBbPTzRsFYRUggAHCCshHB5Geq3hL81irZXp76_CTH7J-FR&tt=GRAM" target="_blank" rel="noopener noreferrer">Обменять FRS на TON</a>
+        </div>
+        <details style="margin-top:12px"><summary class="small">Вход автора</summary><input id="adminKey" type="password" placeholder="Ключ автора" autocomplete="current-password"><button class="secondary" id="adminLogin" style="width:100%;margin-top:8px">Войти</button></details>
+        <p class="small" style="margin-top:14px"><strong>FRS Token:</strong><br><code>EQBbPTzRsFYRUggAHCCshHB5Geq3hL81irZXp76_CTH7J-FR</code></p>
+        <div class="button-row">
+          <a class="secondary" style="display:block;text-align:center;text-decoration:none;padding:10px;border-radius:10px" href="https://tonviewer.com/EQBbPTzRsFYRUggAHCCshHB5Geq3hL81irZXp76_CTH7J-FR" target="_blank" rel="noopener noreferrer">TON Viewer</a>
+          <a class="secondary" style="display:block;text-align:center;text-decoration:none;padding:10px;border-radius:10px" href="https://app.ston.fi/swap?ft=GRAM&tt=EQBbPTzRsFYRUggAHCCshHB5Geq3hL81irZXp76_CTH7J-FR&chartVisible=true&chartInterval=1w" target="_blank" rel="noopener noreferrer">Обмен FRS</a>
+          <a class="secondary" style="display:block;text-align:center;text-decoration:none;padding:10px;border-radius:10px" href="https://app.ston.fi/liquidity/provide?type=Balanced&ft=GRAM&tt=EQBbPTzRsFYRUggAHCCshHB5Geq3hL81irZXp76_CTH7J-FR&pool=EQC379TYFRAG7yg2XPh1aVVyNBfzVm6VsKt3Gm0U6btS_0Ek" target="_blank" rel="noopener noreferrer">Ликвидность</a>
+          <a class="secondary" style="display:block;text-align:center;text-decoration:none;padding:10px;border-radius:10px" href="https://t.me/fares_frs7" target="_blank" rel="noopener noreferrer">Telegram FRS</a>
+          <a class="secondary" style="display:block;text-align:center;text-decoration:none;padding:10px;border-radius:10px" href="https://deniskoba1978.github.io/FRS-EMPIRE/" target="_blank" rel="noopener noreferrer">FRS EMPIRE</a>
+        </div>
+      </section>
+    </aside>
+  </section>
+  <footer class="footer">ViralAI Studio PRO · AI video clips · AI voice · FRS Token on TON</footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const MANIFEST = 'https://deniskoba1978.github.io/viral-ai/tonconnect-manifest.json';
+  const MAX_SECONDS = 7200;
+  const FALLBACK_SECONDS = 600;
+  // ADDRESS OF YOUR PAYMENT SERVER, for example 'https://name.onrender.com' (no slash at the end).
+  const SERVER = '';
+  const API = SERVER;
+  // On GitHub Pages without a server address payments are off and every function stays open.
+  const paymentsOn = SERVER !== '' || !location.hostname.endsWith('github.io');
+  const assets = [];
+  const videoAssets = [];
+  const sceneVideoElements = new Map();
+  const ttsAudioParts = [];
+  let tonConnect = null;
+  let currentWallet = null;
+  let voicePlaylistAudio = null;
+  let logo = null;
+  let voiceData = null;
+  let musicData = null;
+  let scenes = [];
+  let nextAssetId = 1;
+  let activeSceneId = null;
+  let previewing = false;
+  let previewStart = 0;
+  let previewFrame = 0;
+  let recorder = null;
+  let recordingState = null;
+  let mediaStreams = [];
+  let audioContext = null;
+  let mixDestination = null;
+  const videoSources = new WeakMap();
+  let audioSources = [];
+  let exporting = false;
+  let stopTicker = null;
+  let audioElements = [];
+
+  const canvas = $('previewCanvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+
+  function dataUrlFromFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error('Не удалось прочитать файл: ' + file.name));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function imageFromData(dataUrl) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Не удалось открыть изображение.'));
+      img.src = dataUrl;
+    });
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  function ensureAudioContext() {
+    if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+    return audioContext;
+  }
+
+  // An element can be connected to Web Audio only once, so the source node is cached.
+  function videoSource(video) {
+    let source = videoSources.get(video);
+    if (!source) {
+      source = audioContext.createMediaElementSource(video);
+      source.connect(audioContext.destination);
+      videoSources.set(video, source);
+    }
+    return source;
+  }
+
+  async function createVideoElement(url) {
+    const video = document.createElement('video');
+    video.preload = 'auto'; video.playsInline = true;
+    video.addEventListener('loadeddata', () => drawStill());
+    video.addEventListener('seeked', () => drawStill());
+    const ok = new Promise(resolve => { video.onloadedmetadata = () => resolve(true); video.onerror = () => resolve(false); });
+    video.src = url;
+    if (!(await ok)) throw new Error('Браузер не может открыть это видео (неподдерживаемый кодек).');
+    return video;
+  }
+
+  // Still frame of the scene being edited.
+  function drawStill() {
+    if (recordingState || previewing) return;
+    let start = 0;
+    const index = scenes.findIndex(s => s.id === activeSceneId);
+    for (let i = 0; i < index; i++) start += Math.max(1, Number(scenes[i].duration) || 1);
+    syncTimelineVideos(start, false);
+    drawFrame(start);
+  }
+
+  function makeId() { return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8); }
+
+  function fmtTime(seconds) {
+    seconds = Math.max(0, Math.floor(seconds || 0));
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    return h ? `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+
+  function getTotalSeconds() { return scenes.reduce((sum, scene) => sum + Math.max(1, Number(scene.duration) || 1), 0); }
+
+  function getOutputSize() {
+    const q = $('videoQuality').value;
+    const format = $('videoFormat').value;
+    if (format === 'vertical') return q === '720' ? [720,1280] : [360,640];
+    if (format === 'square') return q === '720' ? [720,720] : [480,480];
+    return q === '720' ? [1280,720] : [854,480];
+  }
+
+  function setCanvasSize() {
+    const [w,h] = getOutputSize();
+    canvas.width = w; canvas.height = h;
+    drawStill();
+  }
+
+  function updateDurationLabels() {
+    const total = getTotalSeconds();
+    $('totalDuration').textContent = fmtTime(total);
+    const bitrate = $('videoQuality').value === '720' ? 2.5 : 1.2;
+    const mb = total * bitrate * 1000 / 8 / 1024;
+    $('estimatedSize').textContent = mb >= 1024 ? (mb/1024).toFixed(2) + ' ГБ' : Math.round(mb) + ' МБ';
+    const addBtn = $('addScene');
+    addBtn.disabled = total >= MAX_SECONDS;
+  }
+
+  function renderAssets() {
+    const root = $('assets');
+    root.innerHTML = '';
+    if (!assets.length) {
+      root.innerHTML = '<div class="small">Изображения ещё не загружены.</div>';
+      return;
+    }
+    for (const item of assets) {
+      const box = document.createElement('div');
+      box.className = 'asset';
+      const img = document.createElement('img');
+      img.src = item.dataUrl; img.alt = item.name;
+      const info = document.createElement('div'); info.className = 'asset-info'; info.textContent = item.name;
+      const btn = document.createElement('button'); btn.className = 'secondary'; btn.textContent = 'В новую сцену';
+      btn.addEventListener('click', () => addScene({ imageId: item.id, text: '', duration: 10 }));
+      box.append(img, info, btn); root.appendChild(box);
+    }
+  }
+
+  function renderScenes() {
+    const root = $('sceneList'); root.innerHTML = '';
+    if (!scenes.length) {
+      const p = document.createElement('p'); p.className = 'small'; p.textContent = 'Сцен пока нет. Нажмите «Добавить сцену» или «Создать сцены из сценария».'; root.appendChild(p);
+      updateDurationLabels(); drawStill(); return;
+    }
+    scenes.forEach((scene, index) => {
+      const card = document.createElement('div'); card.className = 'scene'; card.dataset.sceneId = scene.id;
+      const options = assets.map(a => `<option value="${escapeHtml(a.id)}" ${scene.imageId === a.id ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('');
+      const videoOptions = videoAssets.map(v => `<option value="${escapeHtml(v.id)}" ${scene.videoId === v.id ? 'selected' : ''}>${escapeHtml(v.name)}</option>`).join('');
+      card.innerHTML = `
+        <div class="scene-head"><strong>Сцена ${index + 1}</strong><span class="small">${fmtTime(scene.duration)}</span></div>
+        <div class="scene-fields">
+          <div><label>Изображение / первый кадр ИИ</label><select class="scene-image"><option value="">Без изображения / фон</option>${options}</select></div>
+          <div><label>Длительность монтажа, сек.</label><input class="scene-duration" type="number" min="1" max="7200" step="1" value="${Math.max(1,Number(scene.duration)||10)}"></div>
+        </div>
+        <label>Видеоклип для этой сцены (локально загруженный / скачанный)</label><select class="scene-video"><option value="">Без видеоклипа (использовать картинку)</option>${videoOptions}</select>
+        <label>Промпт видеосцены (описание движения, камеры и света)</label><textarea class="scene-prompt" placeholder="Например: камера медленно облетает золотой токен FRS, кинематографическое освещение...">${escapeHtml(scene.videoPrompt || scene.text || '')}</textarea>
+        <label>Текст на экране / реплика</label><textarea class="scene-text" placeholder="Титр, короткая фраза или описание сцены">${escapeHtml(scene.text || '')}</textarea>
+        ${scene.aiVideoUrl ? `<p class="small">ИИ-клип сгенерирован: <a href="${escapeHtml(scene.aiVideoUrl)}" target="_blank" rel="noopener">открыть / скачать клип</a>. Для включения в надёжный монтаж скачайте файл и загрузите его через «Готовые видеоклипы».</p>` : ''}
+        <div class="scene-actions"><button class="secondary move-up" type="button">↑ Выше</button><button class="secondary move-down" type="button">↓ Ниже</button><button class="secondary duplicate-scene" type="button">Дублировать</button><button class="danger delete-scene" type="button">Удалить</button></div>`;
+      root.appendChild(card);
+    });
+    updateDurationLabels(); drawStill();
+  }
+
+  function addScene(scene = {}) {
+    if (getTotalSeconds() >= MAX_SECONDS) { alert('Достигнута максимальная длительность проекта — 2 часа.'); return; }
+    const item = { id: makeId(), imageId: scene.imageId || '', videoId: scene.videoId || '', duration: Math.min(7200,Math.max(1,Number(scene.duration)||10)), text: scene.text || '', videoPrompt: scene.videoPrompt || scene.text || '', aiVideoUrl: scene.aiVideoUrl || '' };
+    scenes.push(item); activeSceneId = item.id; renderScenes();
+  }
+
+  function updateSceneFromCard(card, field, value) {
+    const scene = scenes.find(s => s.id === card.dataset.sceneId);
+    if (!scene) return;
+    scene[field] = value;
+    if (field === 'duration') {
+      scene.duration = Math.min(7200, Math.max(1, Math.floor(Number(value)||1)));
+      const input = card.querySelector('.scene-duration');
+      if (input && input.value !== String(scene.duration)) input.value = scene.duration;
+    }
+    updateDurationLabels(); drawStill();
+  }
+
+  $('sceneList').addEventListener('input', e => {
+    const card = e.target.closest('.scene'); if (!card) return;
+    if (e.target.classList.contains('scene-duration')) updateSceneFromCard(card,'duration',e.target.value);
+    if (e.target.classList.contains('scene-text')) updateSceneFromCard(card,'text',e.target.value);
+    if (e.target.classList.contains('scene-prompt')) updateSceneFromCard(card,'videoPrompt',e.target.value);
+  });
+  $('sceneList').addEventListener('change', e => {
+    const card = e.target.closest('.scene'); if (!card) return;
+    if (e.target.classList.contains('scene-image')) { activeSceneId = card.dataset.sceneId; updateSceneFromCard(card,'imageId',e.target.value); }
+    if (e.target.classList.contains('scene-video')) { activeSceneId = card.dataset.sceneId; updateSceneFromCard(card,'videoId',e.target.value);
+      const clip = videoAssets.find(v => v.id === e.target.value);
+      const scene = scenes.find(s => s.id === card.dataset.sceneId);
+      if (scene && clip && clip.duration >= 1) { scene.duration = Math.floor(clip.duration); renderScenes(); }
+    }
+  });
+  $('sceneList').addEventListener('focusin', e => { const c=e.target.closest('.scene'); if(c && activeSceneId!==c.dataset.sceneId) { activeSceneId=c.dataset.sceneId; drawStill(); } });
+  $('sceneList').addEventListener('click', e => {
+    const card=e.target.closest('.scene'); if(!card) return;
+    const idx=scenes.findIndex(s=>s.id===card.dataset.sceneId); if(idx<0) return;
+    if(e.target.classList.contains('delete-scene')) { scenes.splice(idx,1); renderScenes(); }
+    if(e.target.classList.contains('duplicate-scene')) { const copy={...scenes[idx],id:makeId()}; scenes.splice(idx+1,0,copy); renderScenes(); }
+    if(e.target.classList.contains('move-up') && idx>0) { [scenes[idx-1],scenes[idx]]=[scenes[idx],scenes[idx-1]]; renderScenes(); }
+    if(e.target.classList.contains('move-down') && idx<scenes.length-1) { [scenes[idx+1],scenes[idx]]=[scenes[idx],scenes[idx+1]]; renderScenes(); }
+  });
+
+  $('imageFiles').addEventListener('change', async e => {
+    const files = Array.from(e.target.files || []);
+    try {
+      for (const file of files) {
+        if (!file.type.startsWith('image/')) continue;
+        if (file.size > 20 * 1024 * 1024) { alert(`Файл ${file.name} больше 20 МБ — пропущен.`); continue; }
+        const dataUrl = await dataUrlFromFile(file);
+        const img = await imageFromData(dataUrl);
+        assets.push({ id:'asset_'+(nextAssetId++), name:file.name, dataUrl, img });
+      }
+      renderAssets(); renderScenes();
+    } catch (err) { alert(err.message || String(err)); }
+    e.target.value = '';
+  });
+
+  $('videoFiles').addEventListener('change', async e => {
+    for (const file of Array.from(e.target.files || [])) {
+      if (!file.type.startsWith('video/')) continue;
+      if (file.size > 200 * 1024 * 1024) { alert(`Видео ${file.name} больше 200 МБ — пропущено.`); continue; }
+      const url = URL.createObjectURL(file);
+      try {
+        const video = await createVideoElement(url);
+        videoAssets.push({ id: 'video_' + makeId(), name: file.name, file, url, duration: Number.isFinite(video.duration) ? video.duration : 0, video });
+      } catch (err) { URL.revokeObjectURL(url); alert(file.name + ': ' + err.message); }
+    }
+    renderScenes(); e.target.value = '';
+  });
+
+  $('logoFile').addEventListener('change', async e => {
+    const file=e.target.files && e.target.files[0]; if(!file) return;
+    if(file.size>15*1024*1024){alert('Логотип должен быть меньше 15 МБ.');return;}
+    try { const dataUrl=await dataUrlFromFile(file); const img=await imageFromData(dataUrl); logo={name:file.name,dataUrl,img}; $('logoInfo').textContent='Добавлен: '+file.name; drawStill(); }
+    catch(err){alert(err.message||String(err));}
+    e.target.value='';
+  });
+
+  async function setAudioFile(file, kind) {
+    if (!file) return;
+    if (!file.type.startsWith('audio/')) { alert('Выберите аудиофайл.'); return; }
+    if (file.size > 100*1024*1024) { alert('Аудиофайл больше 100 МБ.'); return; }
+    const dataUrl = await dataUrlFromFile(file);
+    if (kind==='voice') { voiceData={name:file.name,dataUrl}; $('voiceInfo').textContent='Выбрано: '+file.name; }
+    else { musicData={name:file.name,dataUrl}; $('musicInfo').textContent='Выбрано: '+file.name; }
+  }
+  $('voiceFile').addEventListener('change',e=>setAudioFile(e.target.files[0],'voice').catch(err=>alert(err.message)));
+  $('musicFile').addEventListener('change',e=>setAudioFile(e.target.files[0],'music').catch(err=>alert(err.message)));
+
+  $('logoSize').addEventListener('input',()=>{$('logoSizeValue').textContent=$('logoSize').value+'%';drawStill();});
+  $('logoOpacity').addEventListener('input',()=>{$('logoOpacityValue').textContent=$('logoOpacity').value+'%';drawStill();});
+  $('logoPosition').addEventListener('change',()=>drawStill());
+  $('videoFormat').addEventListener('change',setCanvasSize);
+  $('videoQuality').addEventListener('change',()=>{setCanvasSize();updateDurationLabels();});
+  $('globalTitle').addEventListener('input',()=>drawStill());
+  $('globalSub').addEventListener('input',()=>drawStill());
+
+  function wrapText(text, maxWidth, font) {
+    ctx.font = font;
+    const words = String(text||'').split(/\s+/); const lines=[]; let line='';
+    for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth && line){lines.push(line);line=word;}else line=test;}
+    if(line) lines.push(line); return lines;
+  }
+
+  function drawImageCover(img, x, y, w, h, progress=0, motion=true) {
+    const iw = img && (img.videoWidth || img.width), ih = img && (img.videoHeight || img.height);
+    if(!iw || !ih) return;
+    const base=Math.max(w/iw,h/ih);
+    const zoom=!motion?1:1+0.055*Math.min(1,Math.max(0,progress));
+    const dw=iw*base*zoom, dh=ih*base*zoom;
+    const sway=motion?(progress-.5)*w*.035:0;
+    ctx.save(); ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+    ctx.drawImage(img,x+(w-dw)/2+sway,y+(h-dh)/2,dw,dh);
+    ctx.restore();
+  }
+
+  function drawLogo() {
+    if(!logo || !logo.img) return;
+    const W=canvas.width,H=canvas.height, size=Number($('logoSize').value)/100;
+    const maxW=W*size, ratio=logo.img.width/logo.img.height;
+    let w=maxW,h=w/ratio; if(h>H*.28){h=H*.28;w=h*ratio;}
+    const pad=Math.max(18,W*.025); const pos=$('logoPosition').value; let x=pad,y=pad;
+    if(pos==='br'){x=W-w-pad;y=H-h-pad;} else if(pos==='tr'){x=W-w-pad;y=pad;} else if(pos==='bl'){x=pad;y=H-h-pad;} else if(pos==='center'){x=(W-w)/2;y=(H-h)/2;}
+    ctx.save();ctx.globalAlpha=Number($('logoOpacity').value)/100;ctx.drawImage(logo.img,x,y,w,h);ctx.restore();
+  }
+
+  function locateSceneAt(elapsed) {
+    let cursor = 0;
+    for (const sc of scenes) {
+      const d = Math.max(1, Number(sc.duration) || 1);
+      if (elapsed < cursor + d) return { scene: sc, local: Math.max(0, elapsed - cursor), index: scenes.indexOf(sc) };
+      cursor += d;
+    }
+    const last = scenes[scenes.length - 1];
+    return { scene: last || null, local: last ? Math.max(0, Number(last.duration) || 1) : 0, index: scenes.length - 1 };
+  }
+
+  function getSceneVideo(scene) {
+    if (!scene || !scene.videoId) return null;
+    return videoAssets.find(v => v.id === scene.videoId)?.video || null;
+  }
+
+  function syncTimelineVideos(elapsed, shouldPlay) {
+    const located = locateSceneAt(elapsed);
+    const current = getSceneVideo(located.scene);
+    for (const item of videoAssets) {
+      if (!shouldPlay || item.video !== current) item.video.pause();
+    }
+    if (!located.scene) return;
+    const active = getSceneVideo(located.scene);
+    if (!active) return;
+    if (active.readyState >= 1 && Number.isFinite(active.duration) && active.duration > 0) {
+      const target = located.local % active.duration;
+      if (Math.abs(active.currentTime - target) > 0.55) {
+        try { active.currentTime = target; } catch (_) {}
+      }
+    }
+    if (shouldPlay && active.paused) active.play().catch(() => {});
+  }
+
+  function drawFrame(elapsed) {
+    const W=canvas.width,H=canvas.height;
+    ctx.fillStyle='#0d1b2c';ctx.fillRect(0,0,W,H);
+    const located = locateSceneAt(elapsed); const chosen = located.scene;
+    const progress = chosen ? Math.min(1, located.local / Math.max(1, Number(chosen.duration) || 1)) : 0;
+    let visualDrawn = false;
+    if(chosen){
+      const movingVideo = getSceneVideo(chosen);
+      if (movingVideo && movingVideo.readyState >= 2) {
+        try { drawImageCover(movingVideo, 0, 0, W, H, progress, false); visualDrawn = true; } catch (_) {}
+      }
+      if (!visualDrawn) {
+        const item=assets.find(a=>a.id===chosen.imageId);
+        if(item){ drawImageCover(item.img,0,0,W,H,progress); visualDrawn = true; }
+      }
+    }
+    if(!visualDrawn){
+      const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#102c4b');grad.addColorStop(1,'#060b15');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='rgba(62,177,207,.12)';ctx.beginPath();ctx.arc(W*.76,H*.26,Math.min(W,H)*.27,0,Math.PI*2);ctx.fill();
+    }
+    const hasTitle=$('globalTitle').value.trim();
+    if(hasTitle){const title=hasTitle;const font=`bold ${Math.max(22,W*.038)}px Arial`;const lines=wrapText(title,W*.84,font).slice(0,3);const lineH=Math.max(28,W*.046);const y=H*.12;
+      ctx.save();ctx.fillStyle='rgba(0,0,0,.34)';ctx.fillRect(W*.045,y-lineH*.8,W*.91,lines.length*lineH+lineH*.45);ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=10;lines.forEach((line,i)=>ctx.fillText(line,W/2,y+i*lineH,W*.86));ctx.restore();}
+    if(chosen && chosen.text){const font=`bold ${Math.max(20,W*.032)}px Arial`;const lines=wrapText(chosen.text,W*.84,font).slice(0,5);const lineH=Math.max(26,W*.04);const boxH=lines.length*lineH+lineH*.7;const top=H-boxH-H*.07;
+      ctx.save();ctx.fillStyle='rgba(0,0,0,.57)';ctx.fillRect(W*.05,top,W*.9,boxH);ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=5;lines.forEach((line,i)=>ctx.fillText(line,W/2,top+lineH*.55+i*lineH,W*.84));ctx.restore();}
+    if($('globalSub').value.trim()){
+      ctx.save();ctx.font=`bold ${Math.max(14,W*.022)}px Arial`;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#ffe39b';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText($('globalSub').value.trim(),W/2,H-H*.025,W*.9);ctx.restore();}
+    drawLogo();
+  }
+
+  function stopPreview(){previewing=false;if(previewFrame)cancelAnimationFrame(previewFrame);previewFrame=0;videoAssets.forEach(v=>v.video.pause());$('previewBtn').textContent='▶ Предпросмотр';drawStill();}
+  function previewTick(now){if(!previewing)return;const duration=getTotalSeconds();if(!duration){stopPreview();return;}const elapsed=((now-previewStart)/1000)%duration;syncTimelineVideos(elapsed,true);drawFrame(elapsed);previewFrame=requestAnimationFrame(previewTick);}
+  $('previewBtn').addEventListener('click',()=>{if(previewing){stopPreview();return;}if(!scenes.length){alert('Сначала добавьте хотя бы одну сцену.');return;}if(audioContext)ensureAudioContext();previewing=true;previewStart=performance.now();$('previewBtn').textContent='■ Остановить предпросмотр';syncTimelineVideos(0,true);previewFrame=requestAnimationFrame(previewTick);});
+
+  $('addScene').addEventListener('click',()=>addScene());
+  $('autoScenes').addEventListener('click',()=>{
+    const raw=$('script').value.trim();if(!raw){alert('Сначала создайте или вставьте сценарий.');return;}
+    let parts=raw.split(/\n\s*\n/).map(s=>s.trim()).filter(s=>s.length>20);
+    if(parts.length<2) parts=raw.split(/\n+/).map(s=>s.trim()).filter(s=>s.length>20);
+    parts=parts.slice(0,80);
+    if(!parts.length) parts=[raw];
+    if(scenes.length && !confirm('Заменить текущие сцены новыми сценами из сценария?'))return;
+    scenes=parts.map((text,i)=>({id:makeId(),imageId:'',videoId:'',duration:15,text:text.slice(0,500),videoPrompt:text.slice(0,1500)}));
+    if(getTotalSeconds()>MAX_SECONDS){scenes=scenes.slice(0,Math.floor(MAX_SECONDS/15));}
+    renderScenes();
+  });
+
+  $('makeScript').addEventListener('click',async()=>{
+    const topic=$('topic').value.trim();if(!topic){alert('Введите тему ролика.');return;}
+    if(!window.puter?.ai?.chat){$('aiStatus').textContent='Puter AI не загрузился. Обновите страницу.';return;}
+    const btn=$('makeScript');btn.disabled=true;$('aiStatus').textContent='ИИ готовит сценарий…';
+    try{
+      const kind=$('scriptType').value;const language=$('scriptLanguage').value==='ru'?'Russian':'English';
+      const prompt=`You are an experienced film screenwriter and video producer. Write in ${language}. Make a production-ready detailed video script about: ${topic}. Format: ${kind}. Create a clear sequence of 8 to 20 scenes. For every scene provide: Scene number and title; estimated duration in seconds; visual action and composition; camera movement; on-screen caption (short); voiceover/dialogue. Add opening hook and closing call-to-action. Keep character and brand appearance consistent. Do not invent factual claims or guaranteed investment returns. Separate scenes with a blank line.`;
+      const response=await puter.ai.chat(prompt);const result=typeof response==='string'?response:(response?.message?.content||response?.text||JSON.stringify(response,null,2));
+      $('script').value=String(result);$('aiStatus').textContent='Сценарий создан. Нажмите «Создать сцены из сценария». Доступность и лимиты ИИ определяет Puter.';
+    }catch(err){console.error(err);$('aiStatus').textContent='Ошибка ИИ: '+(err.message||String(err));}
+    finally{btn.disabled=false;}
+  });
+  $('splitScript').addEventListener('click',()=>$('autoScenes').click());
+  function selectedScene() { return scenes.find(s => s.id === activeSceneId) || scenes[0] || null; }
+
+  async function generateAiVideoForScene(scene, testMode = false) {
+    if (!scene && !testMode) throw new Error('Сначала создайте хотя бы одну сцену.');
+    if (!window.puter?.ai?.txt2vid) throw new Error('Puter video API не загрузился. Обновите страницу.');
+    const modelChoice = $('videoModel').value;
+    const requested = Number($('clipSeconds').value) || 10;
+    let model, provider, seconds, size;
+    const format = $('videoFormat').value;
+    const [w,h] = format === 'vertical' ? [720,1280] : format === 'square' ? [720,720] : [1280,720];
+    if (modelChoice === 'seedance') { model='dreamina-seedance-2-5-260628'; provider='byteplus-video-generation'; seconds=Math.min(30,Math.max(4,requested)); size='720p'; }
+    else if (modelChoice === 'kling') { model='kling-4.0'; provider='kling-video-generation'; seconds=Math.min(30,Math.max(3,requested)); size='720p'; }
+    else { model='wan-ai/wan2.7-t2v'; provider='together-video-generation'; seconds=Math.min(15,Math.max(2,requested)); size='720P'; }
+    let prompt = testMode ? 'A cinematic camera move across a futuristic digital city at night, realistic lighting, smooth motion.' : (scene.videoPrompt || scene.text || $('topic').value).trim();
+    if (!prompt) throw new Error('Добавьте описание движения для сцены.');
+    prompt += '. Cinematic composition, physically realistic movement, coherent objects, professional film lighting, no gibberish text, no random logos.';
+    const opts = { model, provider, seconds, size, width:w, height:h, generate_audio:false };
+    const ref = scene?.imageId ? assets.find(a=>a.id===scene.imageId) : null;
+    if (ref) {
+      opts.input_reference = ref.dataUrl;
+      if (modelChoice === 'wan') model = opts.model = 'wan-ai/wan2.7-i2v';
+    }
+    $('videoAiStatus').textContent = testMode ? 'Загружается тестовый пример…' : `ИИ создаёт клип (${seconds} секунд). Это может занять несколько минут…`;
+    const video = await puter.ai.txt2vid(prompt, testMode ? true : opts);
+    video.controls = true; video.playsInline = true; video.preload = 'metadata';
+    $('aiVideoResult').classList.remove('hidden'); $('aiVideoResult').innerHTML = '';
+    const heading=document.createElement('strong'); heading.textContent = testMode ? 'Тестовый клип (пример сервиса)' : 'Сгенерированный AI-клип';
+    const preview=document.createElement('video'); preview.controls=true; preview.playsInline=true; preview.preload='metadata'; preview.src=video.src;
+    const link=document.createElement('a'); link.href=video.src; link.target='_blank'; link.rel='noopener'; link.textContent='Открыть / скачать исходный клип'; link.style.display='inline-block'; link.style.marginTop='8px';
+    $('aiVideoResult').append(heading, preview, link);
+    if (!testMode && scene) {
+      scene.aiVideoUrl = video.src;
+      // Try to fetch the provider clip into a local Blob so it can be safely used in the browser editor.
+      try {
+        const response = await fetch(video.src);
+        if (!response.ok) throw new Error('Поставщик не разрешил скачать клип напрямую.');
+        const blob = await response.blob();
+        if (!blob.type.startsWith('video/')) throw new Error('Получен файл неподдерживаемого формата.');
+        const localUrl = URL.createObjectURL(blob);
+        const localVideo = await createVideoElement(localUrl);
+        const item={id:'video_'+makeId(),name:`AI scene ${scenes.indexOf(scene)+1}.mp4`,blob,url:localUrl,video:localVideo,duration:Number.isFinite(localVideo.duration)?localVideo.duration:seconds};
+        videoAssets.push(item); scene.videoId=item.id; scene.duration=Math.max(scene.duration||seconds,seconds);
+        renderScenes();
+        $('videoAiStatus').textContent='Готово! Клип добавлен в библиотеку видео и назначен выбранной сцене.';
+      } catch (fetchErr) {
+        $('videoAiStatus').textContent='Клип создан и доступен по ссылке выше. Автозагрузка для монтажа не сработала из-за ограничений хранилища/CORS. Скачайте клип и загрузите его через «Загрузить готовые видеоклипы». Детали: '+(fetchErr.message||String(fetchErr));
+      }
+    } else {
+      $('videoAiStatus').textContent='Тестовый ролик — демонстрационный пример, а не генерация по вашему сценарию.';
+    }
+    return video;
+  }
+
+  $('generateSceneVideo').addEventListener('click', async () => {
+    const scene=selectedScene(); if(!scene){alert('Сначала создайте или разбейте сценарий на сцены.');return;}
+    const btn=$('generateSceneVideo'); btn.disabled=true;
+    try { await generateAiVideoForScene(scene,false); }
+    catch(err) { $('videoAiStatus').textContent='Ошибка генерации видео: '+(err.message||String(err)); }
+    finally { btn.disabled=false; }
+  });
+  $('generateAllVideos').addEventListener('click', async () => {
+    if(!scenes.length){alert('Сначала создайте сцены из сценария.');return;}
+    const btn=$('generateAllVideos'); btn.disabled=true;
+    try {
+      for(let i=0;i<scenes.length;i++) {
+        if(scenes[i].videoId) continue; // already has a clip: do not pay twice
+        activeSceneId=scenes[i].id; renderScenes();
+        $('videoAiStatus').textContent=`Обработка сцены ${i+1} из ${scenes.length}…`;
+        await generateAiVideoForScene(scenes[i],false);
+      }
+      $('videoAiStatus').textContent='Генерация всех сцен завершена.';
+    } catch(err) { $('videoAiStatus').textContent='Очередь остановлена: '+(err.message||String(err)); }
+    finally { btn.disabled=false; }
+  });
+  $('testVideo').addEventListener('click', async()=>{
+    const btn=$('testVideo');btn.disabled=true;
+    try { await generateAiVideoForScene(null,true); }
+    catch(err) { $('videoAiStatus').textContent='Тест не запущен: '+(err.message||String(err)); }
+    finally { btn.disabled=false; }
+  });
+
+  function splitForTts(text, max=2800) {
+    const chunks=[]; let rest=String(text).trim();
+    while(rest.length>max){
+      const head=rest.slice(0,max);
+      let cut=Math.max(...['. ','! ','? ','… ','\n'].map(m=>head.lastIndexOf(m)))+1;
+      if(cut<max*0.5) cut=head.lastIndexOf(' ');
+      if(cut<max*0.5) cut=max;
+      chunks.push(rest.slice(0,cut).trim()); rest=rest.slice(cut).trim();
+    }
+    if(rest) chunks.push(rest);
+    return chunks;
+  }
+
+  async function loadVoiceList() {
+    if(!window.puter?.ai?.txt2speech?.listVoices) throw new Error('Список голосов Puter недоступен.');
+    const provider=$('voiceProvider').value;
+    $('voiceStatus').textContent='Загружаю голоса…';
+    const voices=await puter.ai.txt2speech.listVoices({provider});
+    const select=$('voiceSelect'); select.innerHTML='';
+    voices.forEach(v=>{const option=document.createElement('option');option.value=v.id;option.textContent=`${v.name||v.id}${v.language?.code?' — '+v.language.code:''}`;select.appendChild(option);});
+    if(!voices.length) select.innerHTML='<option value="">Голоса не найдены</option>';
+    $('voiceStatus').textContent=`Найдено голосов: ${voices.length}. Выберите голос, который поддерживает русский или нужный язык.`;
+  }
+  $('loadVoices').addEventListener('click',()=>loadVoiceList().catch(err=>$('voiceStatus').textContent='Не удалось загрузить голоса: '+(err.message||String(err))));
+  $('voiceProvider').addEventListener('change',()=>loadVoiceList().catch(err=>$('voiceStatus').textContent='Ошибка списка голосов: '+(err.message||String(err))));
+
+  function makeTtsOptions() {
+    const provider=$('voiceProvider').value, voice=$('voiceSelect').value;
+    const lang=$('scriptLanguage').value==='ru'?'ru-RU':'en-US';
+    if(provider==='elevenlabs') return {provider,model:'eleven_multilingual_v2',voice:voice||'21m00Tcm4TlvDq8ikWAM',output_format:'mp3_44100_128'};
+    if(provider==='gemini') return {provider,model:'gemini-3.8-flash-tts',voice:voice||'Charon',instructions:'Speak naturally like a professional documentary narrator. Clear diction, measured pace, confident cinematic delivery.'};
+    if(provider==='openai') return {provider,model:'gpt-4o-mini-tts',voice:voice||'onyx',response_format:'mp3',instructions:'Speak clearly like a professional Russian-language documentary narrator. Natural pacing, precise diction, cinematic but not robotic.'};
+    if(provider==='speechify') return {provider,model:'simba-3.2',voice:voice||'dominic_32',output_format:'mp3'};
+    return {provider:'aws-polly',voice:voice||'Maxim',engine:'standard',language:lang};
+  }
+
+  function renderTtsParts() {
+    const root=$('voiceParts');root.innerHTML='';
+    ttsAudioParts.forEach((part,i)=>{
+      const box=document.createElement('div');box.className='voice-part';
+      const title=document.createElement('div');title.textContent=`Фрагмент ${i+1} · ${part.text.length} символов`;
+      const audio=document.createElement('audio');audio.controls=true;audio.src=part.url;
+      const extension=part.extension||(String(part.mime||'').includes('wav')?'wav':'mp3');
+      const link=document.createElement('a');link.href=part.url;link.download=`viral-ai-voice-${String(i+1).padStart(2,'0')}.${extension}`;link.textContent='Скачать фрагмент';
+      box.append(title,audio,link);root.appendChild(box);
+    });
+  }
+
+  $('generateVoice').addEventListener('click',async()=>{
+    const text=$('script').value.trim();if(!text){alert('Сначала создайте или вставьте сценарий.');return;}
+    if(!window.puter?.ai?.txt2speech){$('voiceStatus').textContent='Puter TTS не загрузился.';return;}
+    const chunks=splitForTts(text,2800);const btn=$('generateVoice');btn.disabled=true;ttsAudioParts.length=0;$('voiceParts').innerHTML='';
+    try {
+      for(let i=0;i<chunks.length;i++) {
+        $('voiceStatus').textContent=`Создаётся голос: часть ${i+1} из ${chunks.length}…`;
+        const audio=await puter.ai.txt2speech(chunks[i],makeTtsOptions());
+        const sourceUrl=audio.src || audio.currentSrc;
+        if(!sourceUrl) throw new Error(`Поставщик не вернул аудио для части ${i+1}.`);
+        const provider=$('voiceProvider').value;
+        let mime=provider==='gemini'?'audio/wav':'audio/mpeg';
+        let url=sourceUrl;
+        try {
+          const response=await fetch(sourceUrl);
+          if(response.ok){const blob=await response.blob();if(blob.type)mime=blob.type;url=URL.createObjectURL(blob);}
+        } catch (_) { /* Leave the provider URL in place; some providers block cross-origin copying. */ }
+        const extension=mime.includes('wav')?'wav':mime.includes('ogg')?'ogg':'mp3';
+        ttsAudioParts.push({text:chunks[i],url,mime,extension}); renderTtsParts();
+      }
+      $('voiceStatus').textContent=`Готово: создано ${ttsAudioParts.length} аудиофрагментов. При экспорте озвучка будет воспроизводиться последовательно поверх видеомонтажа.`;
+    } catch(err) { $('voiceStatus').textContent='Ошибка ИИ-озвучки: '+(err.message||String(err)); }
+    finally {btn.disabled=false;}
+  });
+  $('clearVoiceParts').addEventListener('click',()=>{ttsAudioParts.length=0;renderTtsParts();$('voiceStatus').textContent='Сгенерированные аудиофрагменты удалены.';});
+
+  $('copyScript').addEventListener('click',async()=>{const value=$('script').value;if(!value){alert('Сценарий пуст.');return;}try{await navigator.clipboard.writeText(value);alert('Сценарий скопирован.');}catch(_){$('script').select();alert('Нажмите Ctrl+C.');}});
+
+  $('makeImage').addEventListener('click',async()=>{
+    const prompt=$('aiImagePrompt').value.trim();if(!prompt){alert('Опишите изображение.');return;}
+    if(!window.puter?.ai?.txt2img){$('imageAiStatus').textContent='Puter AI не загрузился.';return;}
+    const btn=$('makeImage');btn.disabled=true;$('imageAiStatus').textContent='Создаётся изображение…';
+    try{
+      const out=await puter.ai.txt2img(prompt,{ratio:{w:16,h:9}});let dataUrl=out?.src||String(out);
+      if(!dataUrl.startsWith('data:')){const response=await fetch(dataUrl);if(!response.ok)throw new Error('Не удалось загрузить готовую картинку. Сохраните её вручную и добавьте через загрузку изображений.');const blob=await response.blob();dataUrl=await dataUrlFromFile(new File([blob],'AI-image.png',{type:blob.type||'image/png'}));}
+      const img=await imageFromData(dataUrl);const item={id:'asset_'+(nextAssetId++),name:'AI image '+nextAssetId+'.png',dataUrl,img};assets.push(item);renderAssets();
+      if(activeSceneId){const scene=scenes.find(s=>s.id===activeSceneId);if(scene)scene.imageId=item.id;renderScenes();}else if(scenes.length){scenes[0].imageId=item.id;renderScenes();}else addScene({imageId:item.id});
+      $('imageAiStatus').textContent='Изображение добавлено в библиотеку и назначено сцене.';
+    }catch(err){console.error(err);$('imageAiStatus').textContent='Ошибка: '+(err.message||String(err));}
+    finally{btn.disabled=false;}
+  });
+
+  function downloadBlob(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+
+  $('saveProject').addEventListener('click',async()=>{
+    try{
+      const project={version:1,createdAt:new Date().toISOString(),topic:$('topic').value,script:$('script').value,scriptType:$('scriptType').value,scriptLanguage:$('scriptLanguage').value,
+        format:$('videoFormat').value,quality:$('videoQuality').value,globalTitle:$('globalTitle').value,globalSub:$('globalSub').value,
+        assets:assets.map(({id,name,dataUrl})=>({id,name,dataUrl})),videos:await Promise.all(videoAssets.map(async v=>({id:v.id,name:v.name,dataUrl:await dataUrlFromFile(v.file || new File([v.blob],v.name,{type:v.blob?.type||'video/mp4'}))}))),logo:logo?{name:logo.name,dataUrl:logo.dataUrl}:null,voice:voiceData,music:musicData,ttsParts:await Promise.all(ttsAudioParts.map(async part=>{const blob=await (await fetch(part.url)).blob();return {text:part.text,mime:blob.type||part.mime||'audio/mpeg',extension:part.extension||'mp3',dataUrl:await dataUrlFromFile(blob)};})),
+        logoPosition:$('logoPosition').value,logoSize:$('logoSize').value,logoOpacity:$('logoOpacity').value,scenes};
+      const blob=new Blob([JSON.stringify(project)],{type:'application/json'});downloadBlob(blob,'viral-ai-project.json');
+    }catch(err){alert('Не удалось сохранить проект: '+(err.message||String(err)));}
+  });
+  $('loadProjectBtn').addEventListener('click',()=>$('projectFile').click());
+  $('projectFile').addEventListener('change',async e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    try{
+      const project=JSON.parse(await file.text());if(!project||!Array.isArray(project.scenes)||!Array.isArray(project.assets))throw new Error('Неверный файл проекта.');
+      assets.length=0;for(const a of project.assets){const img=await imageFromData(a.dataUrl);assets.push({id:a.id||makeId(),name:a.name||'image',dataUrl:a.dataUrl,img});}
+      stopPreview();videoAssets.forEach(v=>v.video.pause());videoAssets.length=0;for(const v of (project.videos||[])){const blob=await (await fetch(v.dataUrl)).blob();const url=URL.createObjectURL(blob);const video=await createVideoElement(url);videoAssets.push({id:v.id||makeId(),name:v.name||'video.mp4',blob,url,video,duration:Number.isFinite(video.duration)?video.duration:10});}
+      ttsAudioParts.length=0;(project.ttsParts||[]).forEach(part=>ttsAudioParts.push({text:part.text,url:part.dataUrl||part.url,mime:part.mime||'audio/mpeg',extension:part.extension||(String(part.mime||'').includes('wav')?'wav':'mp3')}));renderTtsParts();
+      logo=project.logo?{...project.logo,img:await imageFromData(project.logo.dataUrl)}:null;
+      voiceData=project.voice||null;musicData=project.music||null;scenes=project.scenes.map(s=>({...s,id:s.id||makeId()}));activeSceneId=scenes[0]?.id||null;
+      $('topic').value=project.topic||'';$('script').value=project.script||'';$('scriptType').value=project.scriptType||'promo';$('scriptLanguage').value=project.scriptLanguage||'ru';
+      $('videoFormat').value=project.format||'horizontal';$('videoQuality').value=project.quality||'720';$('globalTitle').value=project.globalTitle||'';$('globalSub').value=project.globalSub||'';
+      $('logoPosition').value=project.logoPosition||'br';$('logoSize').value=project.logoSize||16;$('logoOpacity').value=project.logoOpacity||90;
+      $('logoSizeValue').textContent=$('logoSize').value+'%';$('logoOpacityValue').textContent=$('logoOpacity').value+'%';
+      $('logoInfo').textContent=logo?'Добавлен: '+logo.name:'Логотип пока не добавлен.';$('voiceInfo').textContent=voiceData?'Выбрано: '+voiceData.name:'Аудиодорожка диктора не выбрана.';$('musicInfo').textContent=musicData?'Выбрано: '+musicData.name:'Музыка не выбрана.';
+      nextAssetId=assets.length+1;renderAssets();renderScenes();setCanvasSize();$('exportStatus').textContent='Проект загружен.';
+    }catch(err){alert('Ошибка открытия проекта: '+(err.message||String(err)));}
+    e.target.value='';
+  });
+
+  function chooseMime(){
+    const options=['video/mp4;codecs="avc1.42E01E,mp4a.40.2"','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+    for(const type of options){try{if(MediaRecorder.isTypeSupported(type))return type;}catch(_){}}
+    return '';
+  }
+
+  async function createAudioMix(){
+    const entries=[];
+    if(ttsAudioParts.length) entries.push({playlist:ttsAudioParts.map(x=>x.url),loop:false,volume:1});
+    else if(voiceData) entries.push({data:voiceData,loop:false,volume:1});
+    if(musicData) entries.push({data:musicData,loop:true,volume:.28});
+    const clips=videoAssets.filter(v=>scenes.some(s=>s.videoId===v.id));
+    if(!entries.length && !clips.length) return null;
+    ensureAudioContext();
+    await audioContext.resume();
+    // MediaRecorder keeps only one audio track, so everything is mixed into one.
+    mixDestination=audioContext.createMediaStreamDestination();
+    for(const item of clips) videoSource(item.video).connect(mixDestination);
+    for(const entry of entries){
+      const audio=new Audio(); audio.preload='auto'; audio.crossOrigin='anonymous';
+      const source=audioContext.createMediaElementSource(audio);const gain=audioContext.createGain();gain.gain.value=entry.volume;
+      source.connect(gain);gain.connect(mixDestination);audioElements.push(audio);audioSources.push(source);
+      if(entry.playlist){
+        let index=0;audio.src=entry.playlist[index];audio.onended=()=>{index++;if(index<entry.playlist.length){audio.src=entry.playlist[index];audio.play().catch(()=>{});}};
+      } else {audio.src=entry.data.dataUrl;audio.loop=entry.loop;}
+    }
+    for(const audio of audioElements) await audio.play();
+    return mixDestination.stream.getAudioTracks();
+  }
+
+  function cleanupMedia(){
+    for(const a of audioElements){try{a.onended=null;a.pause();a.removeAttribute('src');}catch(_){}}
+    for(const source of audioSources){try{source.disconnect();}catch(_){}}
+    audioElements=[];audioSources=[];
+    for(const item of videoAssets){
+      item.video.pause();
+      try{videoSources.get(item.video)?.disconnect(mixDestination);}catch(_){}
+    }
+    mixDestination=null;
+    for(const stream of mediaStreams){for(const track of stream.getTracks())track.stop();}
+    mediaStreams=[];
+  }
+
+  function setExportUi(active){
+    $('exportBtn').disabled=active;$('pauseBtn').disabled=!active;$('cancelBtn').disabled=!active;$('previewBtn').disabled=active;
+    // Editing during recording would end up in the file.
+    document.querySelectorAll('.wrap > section.card').forEach(section=>{section.inert=active;});
+  }
+
+  function stopRecorder(cancel=false){
+    if(!recorder || recorder.state==='inactive')return;
+    if(recordingState)recordingState.cancelled=cancel;
+    try{recorder.stop();}catch(err){console.error(err);}
+  }
+
+  $('pauseBtn').addEventListener('click',()=>{
+    if(!recorder||!recordingState)return;
+    if(!recordingState.paused){
+      recordingState.elapsedBefore=getElapsed();recordingState.paused=true;recordingState.pausedAt=performance.now();
+      recorder.pause();videoAssets.forEach(v=>v.video.pause());audioElements.forEach(a=>{a.dataset.resume=a.paused?'':'1';a.pause();});$('pauseBtn').textContent='Продолжить';
+      $('exportStatus').textContent='Запись приостановлена на '+fmtTime(recordingState.elapsedBefore)+'.';
+    }else{
+      recordingState.startStamp=performance.now();recordingState.paused=false;recorder.resume();audioElements.forEach(a=>{if(a.dataset.resume)a.play().catch(()=>{});});$('pauseBtn').textContent='Пауза';
+    }
+  });
+  $('cancelBtn').addEventListener('click',()=>{if(confirm('Остановить и отменить текущий экспорт?'))stopRecorder(true);});
+
+  function getElapsed(){
+    if(!recordingState)return 0;
+    if(recordingState.paused)return recordingState.elapsedBefore;
+    return recordingState.elapsedBefore+(performance.now()-recordingState.startStamp)/1000;
+  }
+
+  async function exportVideo(){
+    if(exporting||recorder)return;
+    exporting=true;
+    try{await startExport();}finally{exporting=false;}
+  }
+
+  async function startExport(){
+    stopPreview();
+    if(!scenes.length){alert('Добавьте хотя бы одну сцену.');return;}
+    const total=getTotalSeconds();
+    if(total<1||total>MAX_SECONDS){alert('Длительность должна быть от 1 секунды до 2 часов.');return;}
+    if(!window.MediaRecorder||!canvas.captureStream){alert('Этот браузер не поддерживает запись Canvas. Используйте актуальную версию Chrome, Edge или Opera.');return;}
+    const mime=chooseMime();if(!mime){alert('Браузер не поддерживает доступный формат записи видео.');return;}
+    const extension=mime.startsWith('video/mp4')?'mp4':'webm';
+    const canDisk=typeof window.showSaveFilePicker==='function';
+    if(!canDisk && total>FALLBACK_SECONDS){alert('В этом браузере нет безопасной прямой записи на диск. Для защиты памяти экспорт ограничен 10 минутами. Откройте проект в браузере с поддержкой сохранения файла напрямую на диск либо уменьшите длительность до 10 минут.');return;}
+    let writable=null;
+    if(canDisk){
+      try{
+        const handle=await window.showSaveFilePicker({suggestedName:'viral-ai-video.'+extension,types:[{description:'Видео',accept:{[mime.split(';')[0]]:['.'+extension]}}]});
+        writable=await handle.createWritable();
+      }catch(err){if(err.name==='AbortError')return;alert('Не удалось открыть файл для записи: '+(err.message||String(err)));return;}
+    }
+    ensureAudioContext();
+    setCanvasSize();
+    videoAssets.forEach(v=>{v.video.pause();try{v.video.currentTime=0;}catch(_){}});
+    const stream=canvas.captureStream(24);mediaStreams=[stream];
+    try{
+      const audioTracks=await createAudioMix();if(audioTracks)audioTracks.forEach(track=>stream.addTrack(track));
+    }catch(err){cleanupMedia();if(writable)await writable.abort().catch(()=>{});alert('Не удалось подключить аудио: '+(err.message||String(err)));return;}
+    const bitrate=$('videoQuality').value==='720'?2500000:1200000;
+    let chunks=[];let writeQueue=Promise.resolve();let writeError=null;
+    try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:bitrate,audioBitsPerSecond:128000});}
+    catch(err){cleanupMedia();if(writable)await writable.abort().catch(()=>{});alert('Не удалось запустить запись: '+(err.message||String(err)));return;}
+    recordingState={total,elapsedBefore:0,startStamp:performance.now(),paused:false,cancelled:false,writable,writeQueue:null,chunks:null,mime,extension};
+    recordingState.chunks=chunks;
+    recorder.ondataavailable=event=>{
+      if(!event.data||!event.data.size)return;
+      if(writable){writeQueue=writeQueue.then(()=>writable.write(event.data)).catch(err=>{writeError=err;try{if(recorder&&recorder.state!=='inactive')recorder.stop();}catch(_){}});}
+      else chunks.push(event.data);
+    };
+    recorder.onerror=event=>{console.error('MediaRecorder error',event.error);$('exportStatus').textContent='Ошибка записи: '+(event.error?.message||'неизвестная ошибка');};
+    recorder.onstop=async()=>{
+      stopTicker?.();stopTicker=null;cleanupMedia();setExportUi(false);$('pauseBtn').textContent='Пауза';
+      const state=recordingState;recordingState=null;recorder=null;
+      try{
+        if(state.cancelled){if(writable)await writable.abort();$('exportStatus').textContent='Экспорт отменён. Незавершённый файл удалён, если браузер поддерживает отмену записи.';chunks=[];return;}
+        if(writable){await writeQueue;if(writeError)throw writeError;await writable.close();$('exportStatus').textContent='Видео сохранено на диск: '+extension.toUpperCase()+'.';}
+        else{const blob=new Blob(chunks,{type:mime});downloadBlob(blob,'viral-ai-video.'+extension);$('exportStatus').textContent='Видео собрано и загружено. Формат: '+extension.toUpperCase()+'.';chunks=[];}
+        $('progressBar').style.width='100%';
+        drawStill();
+      }catch(err){console.error(err);if(writable)await writable.abort().catch(()=>{});$('exportStatus').textContent='Ошибка сохранения: '+(err.message||String(err));}
+    };
+    try{
+      drawFrame(0);recorder.start(2000);setExportUi(true);$('exportStatus').textContent='Запись началась. Не закрывайте вкладку и не выключайте компьютер.';
+      const tick=()=>{
+        if(!recordingState||!recorder||recordingState.paused||recorder.state==='inactive')return;
+        const elapsed=getElapsed();syncTimelineVideos(Math.min(elapsed,total),true);drawFrame(Math.min(elapsed,total));
+        const percent=Math.min(100,elapsed/total*100);$('progressBar').style.width=percent.toFixed(1)+'%';
+        $('exportStatus').textContent=`Записывается видео: ${fmtTime(elapsed)} / ${fmtTime(total)} (${percent.toFixed(1)}%).`;
+        if(elapsed>=total){stopRecorder(false);return;}
+      };
+      // A worker timer keeps running when the tab is in the background; requestAnimationFrame does not.
+      const workerUrl=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000/24)'],{type:'text/javascript'}));
+      const worker=new Worker(workerUrl);URL.revokeObjectURL(workerUrl);
+      worker.onmessage=tick;stopTicker=()=>worker.terminate();
+    }catch(err){console.error(err);stopRecorder(true);}
+  }
+
+  $('exportBtn').addEventListener('click',exportVideo);
+
+  // Payments in FRS. The server builds the jetton transfer and verifies it on-chain.
+  let paidUntil = 0, isAuthor = false, paying = false;
+  const store = {
+    get(area, key) { try { return window[area].getItem(key); } catch (_) { return null; } },
+    set(area, key, value) { try { window[area].setItem(key, value); } catch (_) {} }
+  };
+  const readOrders = () => { try { return JSON.parse(store.get('localStorage','frsOrders')) || []; } catch (_) { return []; } };
+  const hasAccess = () => !paymentsOn || isAuthor || paidUntil > Date.now() / 1000;
+
+  async function api(path, options = {}) {
+    const res = await fetch(API + path, options);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Сервер оплаты недоступен.');
+    return data;
+  }
+  const post = body => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+  function renderAccess() {
+    $('accessStatus').textContent = !paymentsOn ? 'Оплата пока не включена: все функции открыты.' : isAuthor ? 'Режим автора: все функции бесплатно.'
+      : hasAccess() ? 'Доступ оплачен до ' + new Date(paidUntil * 1000).toLocaleString('ru-RU') + '.'
+      : 'Платные функции (ИИ-видео, картинки, озвучка, экспорт длиннее 10 минут) закрыты.';
+    $('payFrs').disabled = paying || !currentWallet || !$('planSelect').value;
+  }
+
+  async function checkOrder(order) {
+    const state = await api('/api/order/' + order.orderId, { headers: { Authorization: 'Bearer ' + order.secret } });
+    if (state.active) paidUntil = Math.max(paidUntil, state.expiresAt);
+    return state;
+  }
+
+  async function waitForPayment(order) {
+    for (let i = 0; i < 90; i++) {
+      await new Promise(r => setTimeout(r, 7000));
+      try {
+        if ((await checkOrder(order)).paid) { $('paymentStatus').textContent = 'Платёж подтверждён в блокчейне. Доступ открыт.'; renderAccess(); return; }
+      } catch (_) { /* temporary error: try again */ }
+    }
+    $('paymentStatus').textContent = 'Подтверждения пока нет. Если FRS списались, обновите страницу позже: заказ сохранён.';
+  }
+
+  $('payFrs').addEventListener('click', async () => {
+    paying = true; renderAccess();
+    try {
+      $('paymentStatus').textContent = 'Создаю заказ…';
+      const order = await api('/api/order', post({ wallet: currentWallet.account.address, planId: $('planSelect').value }));
+      // Saved before signing, so a payment is not lost if the page closes.
+      store.set('localStorage', 'frsOrders', JSON.stringify([...readOrders(), { orderId: order.orderId, secret: order.secret }].slice(-10)));
+      $('paymentStatus').textContent = `Подтвердите в кошельке перевод ${order.price} FRS.`;
+      await tonConnect.sendTransaction(order.transaction);
+      $('paymentStatus').textContent = 'Перевод отправлен. Жду подтверждения блокчейна…';
+      await waitForPayment(order);
+    } catch (err) { $('paymentStatus').textContent = 'Оплата не выполнена: ' + (err.message || String(err)); }
+    finally { paying = false; renderAccess(); }
+  });
+
+  async function loginAuthor(key) {
+    await api('/api/admin', post({ key }));
+    isAuthor = true; $('paymentStatus').textContent = ''; store.set('sessionStorage', 'frsAuthor', key); renderAccess();
+  }
+  $('adminLogin').addEventListener('click', () => loginAuthor($('adminKey').value).then(() => { $('adminKey').value = ''; }).catch(err => { $('paymentStatus').textContent = err.message; }));
+
+  // Block paid actions before their own handlers run.
+  document.addEventListener('click', e => {
+    const id = e.target.closest('button')?.id;
+    const paidAction = ['generateSceneVideo','generateAllVideos','generateVoice','makeImage'].includes(id) || (id === 'exportBtn' && getTotalSeconds() > FALLBACK_SECONDS);
+    if (!paidAction || hasAccess()) return;
+    e.stopPropagation(); e.preventDefault();
+    alert('Это платная функция. Оплатите тариф в FRS в разделе «Оплата в FRS».');
+    $('payFrs').scrollIntoView({ block: 'center' });
+  }, true);
+
+  (async () => {
+    if (!paymentsOn) { renderAccess(); return; }
+    try {
+      const { plans } = await api('/api/plans');
+      for (const plan of plans) $('planSelect').add(new Option(`${plan.title} — ${plan.priceFrs ? (plan.priceUsd ? '≈ ' : '') + plan.priceFrs + ' FRS' : 'курс недоступен'}${plan.priceUsd ? ' ($' + plan.priceUsd + ')' : ''}`, plan.id));
+      if (!plans.length) $('paymentStatus').textContent = 'Цены в FRS ещё не заданы.';
+    } catch (_) { $('paymentStatus').textContent = 'Сервер оплаты недоступен. Запустите сайт через server.js.'; }
+    const key = store.get('sessionStorage', 'frsAuthor');
+    if (key) await loginAuthor(key).catch(() => {});
+    renderAccess();
+    for (const order of readOrders().reverse()) await checkOrder(order).catch(() => {});
+    renderAccess();
+  })();
+
+  function updateWalletUi(wallet) {
+    currentWallet = wallet || null;
+    $('walletStatus').textContent = wallet ? 'Кошелёк подключён: ' + wallet.account.address : 'Кошелёк не подключён.';
+    renderAccess();
+  }
+  try{
+    if(window.TON_CONNECT_UI){
+      tonConnect=new TON_CONNECT_UI.TonConnectUI({manifestUrl:MANIFEST,buttonRootId:'ton-connect'});
+      tonConnect.onStatusChange(updateWalletUi);updateWalletUi(tonConnect.wallet);
+    }else{$('walletStatus').textContent='TON Connect не загрузился. Проверьте подключение к интернету и manifest.';}
+  }catch(err){console.warn('TON Connect unavailable',err);$('walletStatus').textContent='Не удалось подключить TON Connect: '+(err.message||String(err));}
+
+  // Restore the basic editing workspace. Project media itself is deliberately not uploaded to a server.
+  addScene({duration:10,videoPrompt:'Кинематографичная сцена, реалистичное движение камеры и объектов.'});
+  setCanvasSize();renderScenes();renderAssets();updateDurationLabels();
+  loadVoiceList().catch(err=>{$('voiceStatus').textContent='Список голосов пока недоступен: '+(err.message||String(err));});
+})();
+</script>
+</body>
+</html>
+{
+  "name": "viral-ai-studio",
+  "private": true,
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "@ton/core": "0.63.1", "@ton/crypto": "4.0.0" }
+}
+
+# ViralAI Studio PRO — оплата в FRS
+
+## Запуск
+1. Цены в `config.json` заданы в долларах (`priceUsd`); сервер переводит их в FRS по курсу STON.fi
+   в момент заказа. Чтобы зафиксировать цену в FRS, добавьте тарифу `"priceFrs": "100"`.
+   В `rateUsdLimits` задайте границы курса FRS в долларах (например, половина и двойной
+   сегодняшний курс): вне них оплата приостанавливается. Это защита от накрутки курса.
+2. Проверьте `ownerWallet` и `jettonMaster`.
+3. Нужен Node.js 20+:
+
+       npm install
+       ADMIN_KEY="придумайте-длинный-секретный-ключ" npm start
+
+4. Откройте http://localhost:8080
+
+## Переменные окружения
+- `ADMIN_KEY` — обязательно, от 16 символов: вход автора и подпись заказов.
+  Не меняйте его: после смены покупатели потеряют доступ.
+- `TONCENTER_API_KEY` — ключ toncenter; без него около 1 запроса в секунду.
+- `FRS_DECIMALS` — задавать только если сервер не смог узнать decimals сам.
+- `ALLOWED_ORIGIN` — адрес сайта, если страница лежит отдельно от сервера
+  (тогда в `index.html` впишите адрес сервера в `const SERVER`).
+- `PORT`.
+
+## Хостинг
+GitHub Pages не запускает сервер. Подойдёт бесплатный Node-хостинг с HTTPS, например
+Render Free: база данных и диск не нужны. Бесплатный сервер засыпает без посетителей,
+и первый запрос после этого идёт около минуты.
+
+## Ограничения
+- Блокировка платных функций работает в браузере: опытный пользователь может её обойти.
+  Сервер честно проверяет платёж, но ИИ вызывается из браузера через Puter.
+  Для жёсткой защиты вызовы ИИ нужно перенести на сервер.
+- Пользователь платит вам FRS и отдельно тратит свой лимит Puter.
+- Доступ хранится в браузере покупателя: после очистки данных или на другом устройстве
+  он не восстановится автоматически (перевод виден в вашем кошельке).
+- За прокси все пользователи делят один лимит запросов сервера.
+
+## Перед запуском
+Сделайте один настоящий платёж на маленькую сумму: сервер проверен на имитации блокчейна, не на реальной сети.
+
+'use strict';
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { Address, beginCell, toNano } = require('@ton/core');
+
+const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
+const PORT = Number(process.env.PORT) || 8080;
+const TONCENTER = process.env.TONCENTER_URL || 'https://toncenter.com/api/v3';
+const STONFI = process.env.STONFI_URL || 'https://api.ston.fi';
+const API_KEY = process.env.TONCENTER_API_KEY || '';
+const ADMIN_KEY = process.env.ADMIN_KEY || '';
+const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || '';
+
+const owner = Address.parse(config.ownerWallet);
+const master = Address.parse(config.jettonMaster);
+const isFixed = p => /^\d+(\.\d+)?$/.test(String(p.priceFrs)) && Number(p.priceFrs) > 0;
+const plans = config.plans.filter(p => isFixed(p) || Number(p.priceUsd) > 0);
+let decimals = null;
+
+// No database: each order is a signed token kept by the buyer, and the blockchain is the record of payment.
+// This lets the server run on free hosting that erases files on restart.
+if (ADMIN_KEY.length < 16) { console.error('Задайте переменную ADMIN_KEY длиной от 16 символов.'); process.exit(1); }
+const signature = data => crypto.createHmac('sha256', ADMIN_KEY).update('order:' + data).digest('base64url');
+function sign(order) {
+  const data = Buffer.from(JSON.stringify(order)).toString('base64url');
+  return data + '.' + signature(data);
+}
+function unsign(token) {
+  const [data, mac] = String(token).split('.');
+  const good = Buffer.from(signature(data || ''));
+  const given = Buffer.from(mac || '');
+  if (good.length !== given.length || !crypto.timingSafeEqual(good, given)) return null;
+  return JSON.parse(Buffer.from(data, 'base64url').toString());
+}
+const paid = new Map(); // order id -> payment time, only to spare toncenter requests
+
+// toncenter allows about 1 request per second without a key, so requests are queued.
+let queue = Promise.resolve();
+function chain(endpoint, params) {
+  const url = `${TONCENTER}/${endpoint}?${new URLSearchParams(params)}`;
+  const run = queue.then(async () => {
+    const res = await fetch(url, { headers: API_KEY ? { 'X-API-Key': API_KEY } : {}, signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error(`toncenter ${res.status}`);
+    return res.json();
+  });
+  queue = run.catch(() => {}).then(() => new Promise(r => setTimeout(r, API_KEY ? 120 : 1100)));
+  return run;
+}
+
+async function getDecimals() {
+  if (decimals !== null) return decimals;
+  let value = process.env.FRS_DECIMALS;
+  if (value === undefined) {
+    const data = await chain('jetton/masters', { address: master.toString(), limit: 1 });
+    value = data.jetton_masters?.[0]?.jetton_content?.decimals;
+  }
+  if (!/^\d{1,2}$/.test(String(value))) throw new Error('Не удалось узнать decimals токена FRS. Задайте переменную FRS_DECIMALS.');
+  decimals = Number(value);
+  return decimals;
+}
+
+function toUnits(amount, d) {
+  const [whole, frac = ''] = String(amount).split('.');
+  if (frac.length > d) throw new Error('В цене больше знаков после точки, чем у токена.');
+  return BigInt(whole + frac.padEnd(d, '0'));
+}
+
+// FRS price in USD from STON.fi, cached for one minute.
+let rate = { value: 0, at: 0 };
+async function getRate() {
+  if (Date.now() - rate.at < 60000) return rate.value;
+  const res = await fetch(`${STONFI}/v1/assets/${master.toString()}`, { signal: AbortSignal.timeout(10000) });
+  const value = res.ok ? Number((await res.json()).asset?.dex_price_usd) : NaN;
+  const { min, max } = config.rateUsdLimits || {};
+  // A thin pool can be pushed up or down, so an unusual rate pauses payments.
+  if (!(value > 0) || !Number.isFinite(value) || (min && value < min) || (max && value > max)) {
+    console.warn('Курс FRS недоступен или вне границ:', res.status, value);
+    throw Object.assign(new Error('Курс FRS сейчас недоступен. Попробуйте позже.'), { status: 503 });
+  }
+  rate = { value, at: Date.now() };
+  return value;
+}
+
+// A fixed priceFrs wins; otherwise the USD price is converted and rounded up.
+async function priceInFrs(plan, d) {
+  if (isFixed(plan)) return String(plan.priceFrs);
+  const digits = Math.min(2, d), step = 10 ** digits;
+  return (Math.ceil(Number(plan.priceUsd) / await getRate() * step) / step).toFixed(digits);
+}
+
+const same = (value, address) => { try { return Address.parse(value).equals(address); } catch { return false; } };
+
+async function createOrder(wallet, planId) {
+  const plan = plans.find(p => p.id === planId);
+  if (!plan) throw Object.assign(new Error('Тариф не найден.'), { status: 400 });
+  let buyer;
+  try { buyer = Address.parse(wallet); } catch { throw Object.assign(new Error('Неверный адрес кошелька.'), { status: 400 }); }
+  const d = await getDecimals();
+  const price = await priceInFrs(plan, d);
+  const units = toUnits(price, d);
+
+  const data = await chain('jetton/wallets', { owner_address: buyer.toString(), jetton_address: master.toString(), limit: 1 });
+  const jettonWallet = data.jetton_wallets?.[0];
+  if (!jettonWallet || BigInt(jettonWallet.balance) < units) {
+    throw Object.assign(new Error(`Недостаточно FRS: нужно ${price}. Купите FRS через STON.fi.`), { status: 402 });
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  const id = crypto.randomBytes(12).toString('hex');
+  const queryId = crypto.randomBytes(8).readBigUInt64BE() >> 1n;
+  const secret = sign({ id, buyer: buyer.toRawString(), days: plan.days, units: units.toString(), queryId: queryId.toString(), createdAt: now });
+
+  // TEP-74 jetton transfer with a text comment.
+  const comment = beginCell().storeUint(0, 32).storeStringTail('ViralAI ' + id).endCell();
+  const body = beginCell()
+    .storeUint(0x0f8a7ea5, 32)
+    .storeUint(queryId, 64)
+    .storeCoins(units)
+    .storeAddress(owner)
+    .storeAddress(buyer)          // unused TON comes back to the buyer
+    .storeBit(false)
+    .storeCoins(1n)
+    .storeBit(true).storeRef(comment)
+    .endCell();
+
+  return {
+    orderId: id,
+    secret,
+    price,
+    transaction: {
+      validUntil: now + 600,
+      network: '-239',
+      messages: [{ address: Address.parse(jettonWallet.address).toString(), amount: toNano('0.05').toString(), payload: body.toBoc().toString('base64') }]
+    }
+  };
+}
+
+async function checkPayment(order) {
+  if (paid.has(order.id)) return paid.get(order.id);
+  const buyer = Address.parse(order.buyer);
+  const data = await chain('jetton/transfers', {
+    owner_address: buyer.toString(), direction: 'out', jetton_master: master.toString(),
+    start_utime: order.createdAt - 60, limit: 100
+  });
+  const hit = (data.jetton_transfers || []).find(t =>
+    t.transaction_aborted === false &&
+    same(t.jetton_master, master) &&
+    same(t.source, buyer) &&
+    same(t.destination, owner) &&
+    String(t.query_id) === order.queryId &&
+    BigInt(t.amount) >= BigInt(order.units));
+  if (!hit) return 0;
+  // Reject a transfer that started but failed further along the chain.
+  const actions = await chain('actions', { trace_id: hit.trace_id, limit: 50 });
+  if ((actions.actions || []).some(a => a.type === 'jetton_transfer' && a.success === false)) return 0;
+  // The term starts at the time recorded in the blockchain, so it survives restarts.
+  paid.set(order.id, Number(hit.transaction_now));
+  return paid.get(order.id);
+}
+
+function send(res, status, data) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(data));
+}
+
+async function readBody(req) {
+  let raw = '';
+  for await (const chunk of req) { raw += chunk; if (raw.length > 4096) throw Object.assign(new Error('Слишком большой запрос.'), { status: 413 }); }
+  try { return JSON.parse(raw || '{}') || {}; } catch { throw Object.assign(new Error('Неверный JSON.'), { status: 400 }); }
+}
+
+const hits = new Map();
+setInterval(() => hits.clear(), 60000).unref();
+function limit(req, kind, max) {
+  const key = kind + req.socket.remoteAddress;
+  hits.set(key, (hits.get(key) || 0) + 1);
+  if (hits.get(key) > max) throw Object.assign(new Error('Слишком много запросов, подождите минуту.'), { status: 429 });
+}
+
+async function handle(req, res) {
+  const url = new URL(req.url, 'http://localhost');
+  if (ALLOWED_ORIGIN) {
+    res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+  }
+  if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    return fs.createReadStream(path.join(__dirname, 'index.html')).pipe(res);
+  }
+  if (req.method === 'GET' && url.pathname === '/api/plans') {
+    const list = [];
+    for (const plan of plans) {
+      const priceFrs = await getDecimals().then(d => priceInFrs(plan, d)).catch(() => null);
+      list.push({ id: plan.id, title: plan.title, days: plan.days, priceUsd: isFixed(plan) ? null : plan.priceUsd, priceFrs });
+    }
+    return send(res, 200, { plans: list });
+  }
+  if (req.method === 'POST' && url.pathname === '/api/order') {
+    limit(req, 'order', 10);
+    const { wallet, planId } = await readBody(req);
+    return send(res, 200, await createOrder(String(wallet || ''), String(planId || '')));
+  }
+  const match = url.pathname.match(/^\/api\/order\/([a-f0-9]{24})$/);
+  if (req.method === 'GET' && match) {
+    limit(req, 'check', 60);
+    const order = unsign((req.headers.authorization || '').replace(/^Bearer /, ''));
+    if (!order || order.id !== match[1]) return send(res, 404, { error: 'Заказ не найден.' });
+    const paidAt = await checkPayment(order);
+    const expiresAt = paidAt ? paidAt + order.days * 86400 : 0;
+    return send(res, 200, { paid: Boolean(paidAt), expiresAt, active: expiresAt > Date.now() / 1000 });
+  }
+  if (req.method === 'POST' && url.pathname === '/api/admin') {
+    limit(req, 'admin', 5);
+    const { key } = await readBody(req);
+    const hash = v => crypto.createHash('sha256').update(String(v)).digest();
+    if (!crypto.timingSafeEqual(hash(key), hash(ADMIN_KEY))) return send(res, 403, { error: 'Неверный ключ автора.' });
+    return send(res, 200, { admin: true });
+  }
+  send(res, 404, { error: 'Не найдено.' });
+}
+
+http.createServer((req, res) => handle(req, res).catch(err => {
+  if (!err.status) console.error(err);
+  send(res, err.status || 502, { error: err.status ? err.message : 'Сервер не смог обратиться к блокчейну. Повторите позже.' });
+})).listen(PORT, () => {
+  console.log(`ViralAI Studio: http://localhost:${PORT}`);
+  if (!plans.length) console.warn('ВНИМАНИЕ: в config.json не заданы цены (priceUsd или priceFrs). Оплата отключена.');
+});
+
+{
+  "ownerWallet": "UQAS3rYRaSgvySOkxJ-kxIsR-EZ_Sc5sm0fLukrHIw0U9QOW",
+  "jettonMaster": "EQBbPTzRsFYRUggAHCCshHB5Geq3hL81irZXp76_CTH7J-FR",
+  "rateUsdLimits": { "min": 0.00012, "max": 0.00049 },
+  "plans": [
+    { "id": "day", "title": "Доступ на 1 день", "days": 1, "priceUsd": 0.99 },
+    { "id": "month", "title": "Подписка на 30 дней", "days": 30, "priceUsd": 4.99 }
+  ]
+}
