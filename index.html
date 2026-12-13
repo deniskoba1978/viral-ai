@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d16">
-  <title>ViralAI Studio — AI Content Generator</title>
+  <title>ViralAI Studio — AI Script & Video Generator</title>
 
   <!-- AI provider -->
   <script src="https://js.puter.com/v2/"></script>
@@ -157,6 +157,80 @@
       margin-top: 15px;
     }
 
+    .video-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .video-row select {
+      width: 100%;
+      background: #090d16;
+      border: 1px solid #3b4d68;
+      border-radius: 10px;
+      padding: 13px;
+      color: white;
+      font-size: 16px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      margin-top: 15px;
+    }
+
+    .checkbox-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--blue);
+    }
+
+    .video-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .video-actions button {
+      width: 100%;
+      margin-top: 0;
+    }
+
+    .test-button {
+      background: #34445f;
+      color: white;
+    }
+
+    .video-result {
+      margin-top: 18px;
+      padding: 12px;
+      border: 1px solid #3b4d68;
+      border-radius: 12px;
+      background: #090d16;
+    }
+
+    .video-result video {
+      display: block;
+      width: 100%;
+      max-height: 620px;
+      border-radius: 8px;
+      background: #000;
+    }
+
+    .video-result a {
+      display: inline-block;
+      margin-top: 12px;
+      font-weight: bold;
+    }
+
+    .video-status {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
     .footer {
       text-align: center;
       color: var(--muted);
@@ -171,6 +245,7 @@
     @media (max-width: 500px) {
       body { padding: 12px; }
       .card { padding: 15px; }
+      .video-row, .video-actions { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -218,6 +293,52 @@
         </p>
       </section>
 
+      <section class="card" id="videoCard">
+        <h3 id="videoTitle">🎥 AI Video Generator</h3>
+        <p class="notice" id="videoIntro">Turn your idea or generated script into a real short AI video clip.</p>
+
+        <label id="videoPromptLabel" for="videoPrompt">Describe what should happen in the video:</label>
+        <textarea id="videoPrompt" placeholder="Example: A cinematic shot of a futuristic city at night, flying cars passing between skyscrapers..."></textarea>
+
+        <div class="video-row">
+          <div>
+            <label id="formatLabel" for="videoFormat">Video format:</label>
+            <select id="videoFormat">
+              <option value="vertical" id="formatVertical">Vertical 9:16 (TikTok / Reels)</option>
+              <option value="horizontal" id="formatHorizontal">Horizontal 16:9 (YouTube)</option>
+              <option value="square" id="formatSquare">Square 1:1</option>
+            </select>
+          </div>
+          <div>
+            <label id="durationLabel" for="videoSeconds">Clip duration:</label>
+            <select id="videoSeconds">
+              <option value="5">5 seconds</option>
+              <option value="8">8 seconds</option>
+              <option value="10">10 seconds</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="checkbox-label" for="useScript">
+          <input type="checkbox" id="useScript" checked>
+          <span id="useScriptLabel">Use the generated script as visual reference</span>
+        </label>
+
+        <div class="video-actions">
+          <button class="primary" id="generateVideo" type="button">🎬 Generate AI Video</button>
+          <button class="test-button" id="testVideo" type="button">▶ Test free sample</button>
+        </div>
+
+        <p class="notice video-status" id="videoStatus" role="status" aria-live="polite"></p>
+        <div class="video-result" id="videoResult" hidden>
+          <video id="generatedVideo" controls playsinline></video>
+          <a id="downloadVideo" href="#" target="_blank" rel="noopener noreferrer">⬇ Open / save video</a>
+        </div>
+        <p class="notice" id="videoNotice">
+          Real AI video generation is billed to the user's Puter AI balance. The test sample does not generate your own prompt and does not use generation credits. Save your finished clip promptly because provider video links may be temporary.
+        </p>
+      </section>
+
       <section class="card">
         <h3 id="walletTitle">💎 TON Wallet</h3>
         <p class="notice" id="walletNote">
@@ -257,6 +378,7 @@
       localStorage.setItem(STORAGE, String(credits));
 
       let lang = "en";
+      let videoBusy = false;
       const $ = id => document.getElementById(id);
 
       const translations = {
@@ -275,7 +397,28 @@
           walletNote: "Connect your TON wallet using the official TON Connect interface. No payments are collected in this version.",
           connected: "TON wallet connected.",
           disconnected: "Wallet not connected.",
-          plan: "FREE"
+          plan: "FREE",
+          videoTitle: "🎥 AI Video Generator",
+          videoIntro: "Turn your idea or generated script into a real short AI video clip.",
+          videoPrompt: "Describe what should happen in the video:",
+          videoPlaceholder: "Example: A cinematic shot of a futuristic city at night, flying cars passing between skyscrapers...",
+          format: "Video format:",
+          duration: "Clip duration:",
+          vertical: "Vertical 9:16 (TikTok / Reels)",
+          horizontal: "Horizontal 16:9 (YouTube)",
+          square: "Square 1:1",
+          useScript: "Use the generated script as visual reference",
+          generateVideo: "🎬 Generate AI Video",
+          videoWorking: "⏳ Generating video… this can take several minutes.",
+          testVideo: "▶ Test free sample",
+          videoReady: "Video is ready. Open or save it now; the provider link may be temporary.",
+          videoTestReady: "Sample video is ready. This is a demo clip, not a video generated from your prompt.",
+          videoEmpty: "Enter a video description or generate a script first.",
+          videoError: "Video generation failed.",
+          videoNotice: "Real AI video generation is billed to the user's Puter AI balance. The test sample does not generate your own prompt and does not use generation credits. Save your finished clip promptly because provider video links may be temporary.",
+          downloadVideo: "⬇ Open / save video",
+          confirmVideo: "Real video generation uses your Puter AI balance. MiniMax H3 Lite at 480p costs about $0.025 per second (about ${cost} for {seconds} seconds). This is not covered by this site's free text generations. Continue?",
+          confirmTest: "This opens a sample demo clip. It is not generated from your prompt and does not use video-generation credits. Continue?"
         },
         ru: {
           credits: "Бесплатных генераций:",
@@ -292,7 +435,28 @@
           walletNote: "Подключите TON-кошелёк через официальный интерфейс TON Connect. В этой версии платежи не принимаются.",
           connected: "TON-кошелёк подключён.",
           disconnected: "Кошелёк не подключён.",
-          plan: "БЕСПЛАТНО"
+          plan: "БЕСПЛАТНО",
+          videoTitle: "🎥 Генератор ИИ-видео",
+          videoIntro: "Превратите свою идею или созданный сценарий в настоящий короткий видеоролик с помощью ИИ.",
+          videoPrompt: "Опишите, что должно происходить в видео:",
+          videoPlaceholder: "Например: кинематографичный вид футуристического города ночью, летающие автомобили пролетают между небоскрёбами...",
+          format: "Формат видео:",
+          duration: "Длительность ролика:",
+          vertical: "Вертикальный 9:16 (TikTok / Reels)",
+          horizontal: "Горизонтальный 16:9 (YouTube)",
+          square: "Квадратный 1:1",
+          useScript: "Использовать созданный сценарий как основу для видео",
+          generateVideo: "🎬 Создать ИИ-видео",
+          videoWorking: "⏳ Создаётся видео… Это может занять несколько минут.",
+          testVideo: "▶ Проверить на бесплатном примере",
+          videoReady: "Видео готово. Откройте или сохраните его сейчас: ссылка поставщика может быть временной.",
+          videoTestReady: "Пример видео готов. Это демонстрационный ролик, а не видео по вашему запросу.",
+          videoEmpty: "Введите описание видео или сначала создайте сценарий.",
+          videoError: "Не удалось создать видео.",
+          videoNotice: "Реальная генерация видео оплачивается из баланса Puter AI пользователя. Тестовый пример не создаётся по вашему запросу и не расходует кредиты на генерацию видео. Сохраните готовый ролик сразу: ссылка поставщика может быть временной.",
+          downloadVideo: "⬇ Открыть / сохранить видео",
+          confirmVideo: "Создание настоящего видео использует баланс Puter AI. MiniMax H3 Lite в разрешении 480p стоит около $0,025 за секунду (примерно ${cost} за {seconds} секунд). Это не входит в бесплатные текстовые генерации сайта. Продолжить?",
+          confirmTest: "Откроется демонстрационный ролик. Он не создан по вашему запросу и не расходует кредиты на генерацию видео. Продолжить?"
         }
       };
 
@@ -309,6 +473,20 @@
         $("walletTitle").textContent = t.wallet;
         $("walletNote").textContent = t.walletNote;
         $("walletStatus").textContent = window.tonWalletConnected ? t.connected : t.disconnected;
+        $("videoTitle").textContent = t.videoTitle;
+        $("videoIntro").textContent = t.videoIntro;
+        $("videoPromptLabel").textContent = t.videoPrompt;
+        $("videoPrompt").placeholder = t.videoPlaceholder;
+        $("formatLabel").textContent = t.format;
+        $("durationLabel").textContent = t.duration;
+        $("formatVertical").textContent = t.vertical;
+        $("formatHorizontal").textContent = t.horizontal;
+        $("formatSquare").textContent = t.square;
+        $("useScriptLabel").textContent = t.useScript;
+        $("generateVideo").textContent = videoBusy ? t.videoWorking : t.generateVideo;
+        $("testVideo").textContent = t.testVideo;
+        $("videoNotice").textContent = t.videoNotice;
+        $("downloadVideo").textContent = t.downloadVideo;
       }
 
       $("langBtn").addEventListener("click", () => {
@@ -393,6 +571,9 @@
           }
 
           output.textContent = result;
+          if (!$('videoPrompt').dataset.userEdited) {
+            $('videoPrompt').value = `Create a cinematic, visually engaging short video about: ${topic}. Choose the strongest visual moment from the generated script. Show clear physical action, expressive motion, smooth camera movement, professional cinematic lighting, and a coherent realistic scene. No subtitles, no captions, no written text, no logos.`;
+          }
           credits = Math.max(0, credits - 1);
           localStorage.setItem(STORAGE, String(credits));
           $("copy").hidden = false;
@@ -418,6 +599,140 @@
             : "Выделите и скопируйте текст вручную.");
         }
       });
+
+      // Mark manually edited prompts so script generation won't overwrite the user's wording.
+      $("videoPrompt").addEventListener("input", () => {
+        $("videoPrompt").dataset.userEdited = "true";
+      });
+
+      function videoErrorText(error) {
+        const message = error && (error.message || error.toString())
+          ? (error.message || error.toString())
+          : "Unknown error";
+        const code = error && (error.code || error.errorCode) ? ` [${error.code || error.errorCode}]` : "";
+        return `${translations[lang].videoError}${code}\n${message}`;
+      }
+
+      function showVideo(video, isTest) {
+        const stage = $("videoResult");
+        const player = $("generatedVideo");
+        const url = video && (video.src || video.getAttribute("src"));
+        if (!url) throw new Error("The video service returned no playable video URL.");
+
+        player.pause();
+        player.removeAttribute("src");
+        player.load();
+        player.src = url;
+        player.controls = true;
+        player.playsInline = true;
+        stage.hidden = false;
+
+        const link = $("downloadVideo");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        if (url.startsWith("data:video/")) {
+          link.download = "viral-ai-video.mp4";
+          link.target = "_self";
+        } else {
+          link.removeAttribute("download");
+        }
+
+        $("videoStatus").textContent = isTest ? translations[lang].videoTestReady : translations[lang].videoReady;
+        stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function getVideoPrompt() {
+        const typedPrompt = $("videoPrompt").value.trim();
+        const topic = $("topic").value.trim();
+        const scriptText = $("output").textContent.trim();
+
+        if (!typedPrompt && !topic && !scriptText) {
+          throw new Error(translations[lang].videoEmpty);
+        }
+
+        const mainPrompt = typedPrompt || `Create a cinematic short video about: ${topic}. Show clear action, realistic movement, professional lighting and smooth camera movement. No subtitles or written text.`;
+        let combined = mainPrompt;
+
+        if ($("useScript").checked && scriptText && scriptText !== translations[lang].working) {
+          combined += `\n\nUse this generated script as creative reference. Choose one coherent, visually strongest moment; do not create a text collage:\n${scriptText.slice(0, 4300)}`;
+        }
+
+        return combined.slice(0, 6900);
+      }
+
+      async function runVideoGeneration(testMode) {
+        const t = translations[lang];
+        if (!window.puter || !puter.ai || typeof puter.ai.txt2vid !== "function") {
+          $("videoStatus").textContent = "Puter.js video generation API did not load. Refresh the page and try again.";
+          return;
+        }
+
+        let prompt;
+        try {
+          prompt = getVideoPrompt();
+        } catch (error) {
+          $("videoStatus").textContent = error.message;
+          return;
+        }
+
+        if (!testMode) {
+          const secondsForPrice = Number($("videoSeconds").value);
+          const approximateCost = (secondsForPrice * 0.025).toFixed(2);
+          const priceWarning = t.confirmVideo
+            .replace("{cost}", approximateCost)
+            .replace("{seconds}", String(secondsForPrice));
+          if (!window.confirm(priceWarning)) return;
+        }
+        if (testMode && !window.confirm(t.confirmTest)) return;
+
+        const button = testMode ? $("testVideo") : $("generateVideo");
+        const otherButton = testMode ? $("generateVideo") : $("testVideo");
+        videoBusy = true;
+        button.disabled = true;
+        otherButton.disabled = true;
+        $("videoStatus").textContent = t.videoWorking;
+        $("videoResult").hidden = true;
+        render();
+
+        try {
+          let video;
+          if (testMode) {
+            // Puter test mode returns a sample clip and does not call a video provider.
+            video = await puter.ai.txt2vid(prompt, true);
+          } else {
+            const format = $("videoFormat").value;
+            const dimensions = format === "horizontal"
+              ? { width: 1280, height: 720 }
+              : format === "square"
+                ? { width: 720, height: 720 }
+                : { width: 720, height: 1280 };
+            const seconds = Number($("videoSeconds").value);
+
+            // MiniMax H3 Lite supports 4–15 seconds and 480p output.
+            // Video is charged to the user's own Puter AI balance, not this site's text counter.
+            video = await puter.ai.txt2vid(prompt, {
+              model: "minimax-h3-lite",
+              seconds,
+              size: "480p",
+              width: dimensions.width,
+              height: dimensions.height
+            });
+          }
+          showVideo(video, testMode);
+        } catch (error) {
+          console.error("ViralAI video generation error:", error);
+          $("videoStatus").textContent = videoErrorText(error);
+        } finally {
+          videoBusy = false;
+          button.disabled = false;
+          otherButton.disabled = false;
+          render();
+        }
+      }
+
+      $("generateVideo").addEventListener("click", () => runVideoGeneration(false));
+      $("testVideo").addEventListener("click", () => runVideoGeneration(true));
 
       // TON CONNECT: wallet connection only; this version does not collect payments.
       try {
