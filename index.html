@@ -1,762 +1,572 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d16">
-  <title>ViralAI Studio — AI Script & Video Generator</title>
-
-  <!-- AI provider -->
+  <title>ViralAI Studio — AI сценарии и видеомонтаж</title>
   <script src="https://js.puter.com/v2/"></script>
-  <!-- TON Connect wallet interface -->
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
-
   <style>
-    :root {
-      --bg: #090d16;
-      --card: #131b2e;
-      --blue: #168bd2;
-      --gold: #f5b544;
-      --green: #20c997;
-      --text: #f1f5f9;
-      --muted: #9aabc2;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: Arial, sans-serif;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      padding: 20px;
-      line-height: 1.6;
-    }
-
-    .container {
-      max-width: 760px;
-      margin: auto;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 15px 0 25px;
-      border-bottom: 1px solid #26344d;
-      margin-bottom: 25px;
-    }
-
-    .logo {
-      font-size: 27px;
-      font-weight: 900;
-    }
-
-    .logo span {
-      color: var(--gold);
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 10px;
-      padding: 13px 17px;
-      font-size: 15px;
-      font-weight: bold;
-    }
-
-    .lang {
-      background: #26344d;
-      color: white;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid #26344d;
-      border-radius: 17px;
-      padding: 22px;
-      margin-bottom: 20px;
-    }
-
-    .stats {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      background: #090d16;
-      padding: 13px;
-      border-radius: 10px;
-      margin-bottom: 20px;
-    }
-
-    .badge {
-      color: var(--gold);
-      font-weight: bold;
-    }
-
-    label {
-      display: block;
-      color: var(--muted);
-      margin: 15px 0 8px;
-    }
-
-    select,
-    textarea {
-      width: 100%;
-      background: #090d16;
-      border: 1px solid #3b4d68;
-      border-radius: 10px;
-      padding: 13px;
-      color: white;
-      font-size: 16px;
-    }
-
-    textarea {
-      min-height: 130px;
-      resize: vertical;
-    }
-
-    .primary {
-      width: 100%;
-      background: var(--blue);
-      color: white;
-      margin-top: 17px;
-    }
-
-    .primary:disabled {
-      opacity: .5;
-      cursor: wait;
-    }
-
-    .secondary {
-      width: 100%;
-      background: var(--green);
-      color: #062b21;
-      margin-top: 12px;
-    }
-
-    #output {
-      display: none;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      background: #090d16;
-      border: 1px solid #3b4d68;
-      border-radius: 12px;
-      padding: 18px;
-      margin-top: 20px;
-    }
-
-    .notice {
-      color: var(--muted);
-      font-size: 13px;
-      margin-top: 15px;
-    }
-
-    .video-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .video-row select {
-      width: 100%;
-      background: #090d16;
-      border: 1px solid #3b4d68;
-      border-radius: 10px;
-      padding: 13px;
-      color: white;
-      font-size: 16px;
-    }
-
-    .checkbox-label {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--muted);
-      margin-top: 15px;
-    }
-
-    .checkbox-label input {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--blue);
-    }
-
-    .video-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .video-actions button {
-      width: 100%;
-      margin-top: 0;
-    }
-
-    .test-button {
-      background: #34445f;
-      color: white;
-    }
-
-    .video-result {
-      margin-top: 18px;
-      padding: 12px;
-      border: 1px solid #3b4d68;
-      border-radius: 12px;
-      background: #090d16;
-    }
-
-    .video-result video {
-      display: block;
-      width: 100%;
-      max-height: 620px;
-      border-radius: 8px;
-      background: #000;
-    }
-
-    .video-result a {
-      display: inline-block;
-      margin-top: 12px;
-      font-weight: bold;
-    }
-
-    .video-status {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-      margin: 30px 0;
-    }
-
-    a {
-      color: #69baf0;
-    }
-
-    @media (max-width: 500px) {
-      body { padding: 12px; }
-      .card { padding: 15px; }
-      .video-row, .video-actions { grid-template-columns: 1fr; }
-    }
+    :root{--bg:#080d17;--panel:#121d30;--panel2:#0c1525;--line:#2a3b56;--text:#edf4ff;--muted:#9aacc5;--blue:#168bd2;--cyan:#36c7d0;--gold:#f3bd55;--green:#1fc795;--red:#f07070}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#142844 0,#080d17 42%);color:var(--text);font:15px/1.55 Arial,sans-serif;padding:18px}
+    .wrap{max-width:1160px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:12px 0 22px;border-bottom:1px solid var(--line);margin-bottom:22px}
+    .brand{font-size:28px;font-weight:900;letter-spacing:.3px}.brand span{color:var(--gold)}.header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    h2,h3{margin:0 0 10px}h2{font-size:22px}h3{font-size:18px}.sub{color:var(--muted);margin:0 0 16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:linear-gradient(160deg,#15243a,#101a2b);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 8px 30px #0002}
+    label{display:block;color:#c4d2e5;font-size:14px;margin:12px 0 7px}input,select,textarea{width:100%;border:1px solid #3b506d;background:#091323;color:var(--text);border-radius:10px;padding:11px 12px;font:inherit}textarea{min-height:125px;resize:vertical}input[type=file]{padding:9px}input[type=range]{padding:0;accent-color:var(--cyan)}input[type=checkbox]{width:auto;accent-color:var(--cyan)}
+    button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;font-size:14px;cursor:pointer;color:#06111b;background:var(--cyan);transition:.15s}button:hover{filter:brightness(1.08)}button:disabled{opacity:.5;cursor:wait}.primary{background:linear-gradient(90deg,#168bd2,#27b8c6);color:white}.secondary{background:#243a59;color:#eaf2ff}.gold{background:var(--gold);color:#211706}.danger{background:#512a36;color:#ffe6e6}.button-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.button-row button{flex:1}.small{font-size:12px;color:var(--muted)}.hint{background:#0a1423;border:1px solid #30445f;border-radius:10px;padding:11px 13px;color:var(--muted);font-size:13px;margin-top:12px}.status{white-space:pre-wrap;color:#bdeafa;font-size:13px;margin-top:10px;min-height:20px}.status.error{color:#ffaaaa}.pill{display:inline-block;background:#153d3e;border:1px solid #277e79;border-radius:999px;padding:4px 10px;color:#8be2d6;font-size:12px;font-weight:bold}.split{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}.scene-list{display:grid;gap:10px}.scene{background:#0a1423;border:1px solid #2b405d;border-radius:12px;padding:12px}.scene-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.scene-head strong{color:var(--gold)}.scene-fields{display:grid;grid-template-columns:1fr 120px;gap:9px}.scene textarea{min-height:66px}.scene-actions{display:flex;gap:7px;margin-top:8px}.scene-actions button{padding:7px 10px;font-size:12px}.assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:9px;margin-top:12px}.asset{background:#0a1423;border:1px solid #2d405b;border-radius:10px;overflow:hidden}.asset img{width:100%;height:85px;object-fit:cover;display:block;background:#050a12}.asset-info{padding:7px;font-size:11px;overflow-wrap:anywhere;color:var(--muted)}.asset button{margin:0 7px 7px;padding:6px 8px;font-size:11px;width:calc(100% - 14px)}
+    .preview-box{position:sticky;top:12px}.canvas-wrap{display:flex;justify-content:center;background:#050912;border:1px solid #344761;border-radius:12px;padding:8px;min-height:220px}.canvas-wrap canvas{max-width:100%;max-height:590px;object-fit:contain;background:#0b1422;border-radius:6px}.meter{height:9px;border-radius:999px;background:#263851;overflow:hidden;margin-top:9px}.meter>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .2s}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.inline{display:flex;align-items:center;gap:9px}.footer{text-align:center;color:var(--muted);font-size:12px;padding:16px 0 28px}.footer a{color:#73c9f5}.hidden{display:none!important}
+    @media(max-width:850px){.split{grid-template-columns:1fr}.preview-box{position:static}.grid{grid-template-columns:1fr}}
+    @media(max-width:520px){body{padding:10px}.card{padding:14px}.scene-fields,.two{grid-template-columns:1fr}.brand{font-size:24px}.button-row button{flex:1 1 100%}}
   </style>
 </head>
-
 <body>
-  <div class="container">
-    <header>
-      <div class="logo">Viral<span>AI</span> Studio</div>
-      <div style="display:flex;gap:10px;align-items:center">
-        <button class="lang" id="langBtn" type="button">RU / EN</button>
-        <div id="ton-connect"></div>
-      </div>
-    </header>
+<div class="wrap">
+  <header>
+    <div class="brand">Viral<span>AI</span> Studio</div>
+    <div class="header-actions"><span class="pill">ЛОКАЛЬНЫЙ МОНТАЖ · БЕЗ ОПЛАТЫ ЗА РЕНДЕР</span><div id="ton-connect"></div></div>
+  </header>
 
-    <main>
+  <section class="card">
+    <h2>1. ИИ-сценарий и раскадровка</h2>
+    <p class="sub">Создайте сценарий, затем перенесите его в видеомонтаж и разбейте на сцены.</p>
+    <label for="topic">Тема будущего ролика</label>
+    <textarea id="topic" placeholder="Например: рекламный фильм о токене FRS и экосистеме FRS EMPIRE..."></textarea>
+    <div class="two">
+      <div><label for="scriptType">Тип материала</label><select id="scriptType"><option value="promo">Рекламный / презентационный ролик</option><option value="short">TikTok / YouTube Shorts</option><option value="story">Мультфильм / история</option><option value="documentary">Документальный фильм</option><option value="crypto">Криптопроект / FRS</option></select></div>
+      <div><label for="scriptLanguage">Язык сценария</label><select id="scriptLanguage"><option value="ru">Русский</option><option value="en">English</option></select></div>
+    </div>
+    <div class="button-row"><button class="primary" id="makeScript">✨ Создать сценарий с ИИ</button><button class="secondary" id="splitScript">Разбить сценарий на сцены</button><button class="secondary" id="copyScript">Скопировать сценарий</button></div>
+    <label for="script">Сценарий / текст диктора</label><textarea id="script" placeholder="Здесь появится сценарий. Его можно также вставить вручную..."></textarea>
+    <p class="status" id="aiStatus" role="status"></p>
+    <div class="hint">ИИ-сценарий и ИИ-картинки работают через Puter. У Puter действует модель оплаты за использование самим пользователем: у аккаунтов есть бесплатный лимит, а сверх него сервис может предложить оплату. Локальный монтаж и запись видео не обращаются к платному видеосервису.</div>
+  </section>
+
+  <section class="card">
+    <h2>2. Библиотека изображений, логотипов и звука</h2>
+    <p class="sub">Добавляйте фотографии, кадры, фирменные изображения, логотип FRS в PNG с прозрачным фоном, голос и музыку. Файлы остаются на вашем компьютере.</p>
+    <div class="grid">
+      <div><label for="imageFiles">Загрузить изображения (можно несколько)</label><input id="imageFiles" type="file" accept="image/*" multiple><div class="small">PNG, JPG, WebP. Рекомендуется до 20 МБ на изображение.</div></div>
+      <div><label for="logoFile">Логотип / водяной знак</label><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="small" id="logoInfo">Логотип пока не добавлен.</div></div>
+      <div><label for="voiceFile">Голос диктора / озвучка</label><input id="voiceFile" type="file" accept="audio/*"><div class="small" id="voiceInfo">Аудиодорожка диктора не выбрана.</div></div>
+      <div><label for="musicFile">Фоновая музыка</label><input id="musicFile" type="file" accept="audio/*"><div class="small" id="musicInfo">Музыка не выбрана.</div></div>
+    </div>
+    <div class="grid">
+      <div><label for="aiImagePrompt">Создать изображение с ИИ (необязательно)</label><textarea id="aiImagePrompt" style="min-height:75px" placeholder="Например: кинематографичный золотой токен FRS на фоне футуристического города, без текста..."></textarea><button class="secondary" id="makeImage" style="width:100%;margin-top:9px">🎨 Создать картинку с ИИ</button><p class="small" id="imageAiStatus"></p></div>
+      <div><label for="logoPosition">Положение логотипа</label><select id="logoPosition"><option value="br">Справа внизу</option><option value="tr">Справа вверху</option><option value="bl">Слева внизу</option><option value="tl">Слева вверху</option><option value="center">По центру</option></select><label for="logoSize">Размер логотипа: <span id="logoSizeValue">16%</span></label><input id="logoSize" type="range" min="5" max="35" value="16"><label for="logoOpacity">Прозрачность логотипа: <span id="logoOpacityValue">90%</span></label><input id="logoOpacity" type="range" min="15" max="100" value="90"></div>
+    </div>
+    <div id="assets" class="assets"><div class="small">Изображения ещё не загружены.</div></div>
+    <div class="hint">Загруженные изображения не отправляются на сервер и не становятся публичными. Чтобы сайт запоминал ваши файлы после закрытия браузера, сохраняйте проект JSON и открывайте его позже.</div>
+  </section>
+
+  <section class="card">
+    <h2>3. Сборка длинного видеоролика</h2>
+    <p class="sub">Создавайте сцены, выбирайте для каждой изображения и длительность. Общая длина проекта — от нескольких секунд до 2 часов.</p>
+    <div class="two">
+      <div><label for="videoFormat">Формат кадра</label><select id="videoFormat"><option value="vertical">Вертикальный 9:16 — TikTok / Reels</option><option value="horizontal" selected>Горизонтальный 16:9 — YouTube</option><option value="square">Квадратный 1:1</option></select></div>
+      <div><label for="videoQuality">Разрешение</label><select id="videoQuality"><option value="480">480p — меньше размер файла</option><option value="720" selected>720p — стандартное качество</option></select></div>
+    </div>
+    <div class="two">
+      <div><label for="globalTitle">Общий заголовок (необязательно)</label><input id="globalTitle" type="text" placeholder="Например: FRS EMPIRE — новая цифровая экосистема"></div>
+      <div><label for="globalSub">Подпись / слоган (необязательно)</label><input id="globalSub" type="text" placeholder="Играй. Исследуй. Стань частью экосистемы!"></div>
+    </div>
+    <div class="button-row"><button class="primary" id="addScene">＋ Добавить сцену</button><button class="secondary" id="autoScenes">Создать сцены из сценария</button><button class="secondary" id="saveProject">💾 Сохранить проект</button><button class="secondary" id="loadProjectBtn">📂 Открыть проект</button><input id="projectFile" class="hidden" type="file" accept="application/json,.json"></div>
+    <div class="two" style="margin-top:12px"><div class="hint" style="margin:0">Длительность проекта: <strong id="totalDuration">00:00</strong></div><div class="hint" style="margin:0">Ориентировочный размер: <strong id="estimatedSize">—</strong></div></div>
+    <div id="sceneList" class="scene-list" style="margin-top:14px"></div>
+  </section>
+
+  <section class="split">
+    <div>
       <section class="card">
-        <div class="stats">
-          <span>
-            <span id="creditsLabel">Free generations:</span>
-            <strong id="credits">2</strong>
-          </span>
-          <span class="badge" id="plan">FREE</span>
-        </div>
-
-        <label id="toolLabel" for="tool">Choose your AI tool:</label>
-        <select id="tool">
-          <option value="script">🎬 TikTok / YouTube Shorts Script</option>
-          <option value="income">💰 Online Income Ideas</option>
-          <option value="seo">🚀 SEO Titles and Hashtags</option>
-          <option value="story">📖 Story and Cartoon Script</option>
-          <option value="marketing">📈 Marketing Strategy</option>
-          <option value="crypto">₿ Cryptocurrency Content</option>
-        </select>
-
-        <label id="topicLabel" for="topic">Describe your idea:</label>
-        <textarea id="topic" placeholder="Example: A futuristic city controlled by artificial intelligence..."></textarea>
-
-        <button class="primary" id="generate" type="button">⚡ Generate with AI</button>
-        <div id="output" role="status" aria-live="polite"></div>
-        <button class="secondary" id="copy" type="button" hidden>📋 Copy Result</button>
-
-        <p class="notice" id="notice">
-          AI generation uses Puter.js. Users may need to sign in or approve usage.
-          Availability and limits depend on Puter's current service terms.
-        </p>
+        <h2>4. Предпросмотр и экспорт</h2>
+        <p class="sub">Предпросмотр показывает выбранную сцену. Экспорт записывает весь монтаж в реальном времени в один видеофайл.</p>
+        <div class="button-row"><button class="secondary" id="previewBtn">▶ Предпросмотр</button><button class="primary" id="exportBtn">🎬 Создать видеофайл</button><button class="danger" id="pauseBtn" disabled>Пауза</button><button class="danger" id="cancelBtn" disabled>Остановить</button></div>
+        <div class="meter"><div id="progressBar"></div></div>
+        <p class="status" id="exportStatus" role="status">Готово к монтажу.</p>
+        <div class="hint"><strong>Важно о двух часах.</strong> Запись идёт в реальном времени: ролик длиной 2 часа будет записываться примерно 2 часа. Для длинного фильма браузер должен поддерживать прямую запись на диск; вкладку нельзя закрывать или переводить компьютер в сон. Если прямой записи на диск нет, эта версия ограничивает экспорт 10 минутами, чтобы не переполнить память браузера.</div>
       </section>
-
-      <section class="card" id="videoCard">
-        <h3 id="videoTitle">🎥 AI Video Generator</h3>
-        <p class="notice" id="videoIntro">Turn your idea or generated script into a real short AI video clip.</p>
-
-        <label id="videoPromptLabel" for="videoPrompt">Describe what should happen in the video:</label>
-        <textarea id="videoPrompt" placeholder="Example: A cinematic shot of a futuristic city at night, flying cars passing between skyscrapers..."></textarea>
-
-        <div class="video-row">
-          <div>
-            <label id="formatLabel" for="videoFormat">Video format:</label>
-            <select id="videoFormat">
-              <option value="vertical" id="formatVertical">Vertical 9:16 (TikTok / Reels)</option>
-              <option value="horizontal" id="formatHorizontal">Horizontal 16:9 (YouTube)</option>
-              <option value="square" id="formatSquare">Square 1:1</option>
-            </select>
-          </div>
-          <div>
-            <label id="durationLabel" for="videoSeconds">Clip duration:</label>
-            <select id="videoSeconds">
-              <option value="5">5 seconds</option>
-              <option value="8">8 seconds</option>
-              <option value="10">10 seconds</option>
-            </select>
-          </div>
-        </div>
-
-        <label class="checkbox-label" for="useScript">
-          <input type="checkbox" id="useScript" checked>
-          <span id="useScriptLabel">Use the generated script as visual reference</span>
-        </label>
-
-        <div class="video-actions">
-          <button class="primary" id="generateVideo" type="button">🎬 Generate AI Video</button>
-          <button class="test-button" id="testVideo" type="button">▶ Test free sample</button>
-        </div>
-
-        <p class="notice video-status" id="videoStatus" role="status" aria-live="polite"></p>
-        <div class="video-result" id="videoResult" hidden>
-          <video id="generatedVideo" controls playsinline></video>
-          <a id="downloadVideo" href="#" target="_blank" rel="noopener noreferrer">⬇ Open / save video</a>
-        </div>
-        <p class="notice" id="videoNotice">
-          Real AI video generation is billed to the user's Puter AI balance. The test sample does not generate your own prompt and does not use generation credits. Save your finished clip promptly because provider video links may be temporary.
-        </p>
-      </section>
-
       <section class="card">
-        <h3 id="walletTitle">💎 TON Wallet</h3>
-        <p class="notice" id="walletNote">
-          Connect your TON wallet using the official TON Connect interface.
-          No payments are collected in this version.
-        </p>
-        <p class="notice" id="walletStatus">Wallet not connected.</p>
+        <h3>5. Сохранение проекта</h3>
+        <p class="sub">Кнопка «Сохранить проект» создаёт JSON-файл с текстом, сценами, изображениями, логотипом и выбранными аудиофайлами. Храните его вместе с исходными материалами.</p>
+        <div class="hint">Рендер видео выполняется локально в браузере через Canvas и MediaRecorder. Это бесплатно со стороны вашего сайта: вы не оплачиваете сервер, видеорендер или минуты AI-видеомодели. Получается анимированный видеомонтаж из ваших изображений, текста, логотипов и аудио — не генерация новых движущихся сцен нейросетью.</div>
       </section>
-    </main>
+    </div>
+    <aside class="preview-box">
+      <section class="card">
+        <h3>Монитор видео</h3>
+        <div class="canvas-wrap"><canvas id="previewCanvas" width="1280" height="720"></canvas></div>
+        <p class="small" style="margin-top:10px">Логотип, титры, изображения и эффекты движения будут включены в итоговую запись.</p>
+      </section>
+      <section class="card">
+        <h3>TON / FRS</h3>
+        <p class="small">Подключение кошелька используется только для отображения статуса. Платежи в этой версии не принимаются.</p>
+        <p class="small" id="walletStatus">Кошелёк не подключён.</p>
+        <a href="https://tonviewer.com/EQBbPTzRsFYRUggAHCCshHB5Geq3hL81irZXp76_CTH7J-FR" target="_blank" rel="noopener noreferrer">Открыть FRS Token в TON Viewer</a>
+      </section>
+    </aside>
+  </section>
+  <footer class="footer">ViralAI Studio · локальный видеомонтаж · FRS Token on TON</footer>
+</div>
 
-    <footer class="footer">
-      <strong>ViralAI Studio</strong>
-      <br>
-      Powered by AI Technology
-      <br><br>
-      FRS Token (TON)
-      <br>
-      <a href="https://tonviewer.com/EQBbPTzRsFYRUggAHCCshHB5Geq3hL81irZXp76_CTH7J-FR"
-         target="_blank" rel="noopener noreferrer">View FRS Token</a>
-    </footer>
-  </div>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const MANIFEST = 'https://deniskoba1978.github.io/viral-ai/tonconnect-manifest.json';
+  const MAX_SECONDS = 7200;
+  const FALLBACK_SECONDS = 600;
+  const assets = [];
+  let logo = null;
+  let voiceData = null;
+  let musicData = null;
+  let scenes = [];
+  let nextAssetId = 1;
+  let activeSceneId = null;
+  let previewing = false;
+  let previewStart = 0;
+  let previewFrame = 0;
+  let recorder = null;
+  let recordingState = null;
+  let mediaStreams = [];
+  let audioContext = null;
+  let audioElements = [];
+  let exportClock = null;
 
-  <script>
-    (() => {
-      "use strict";
+  const canvas = $('previewCanvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
 
-      const MANIFEST = "https://deniskoba1978.github.io/viral-ai/tonconnect-manifest.json";
+  function dataUrlFromFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error('Не удалось прочитать файл: ' + file.name));
+      reader.readAsDataURL(file);
+    });
+  }
 
-      // FIX: use a new storage key so the old broken counter is not reused.
-      const STORAGE = "viral_ai_credits_v4";
-      const savedCredits = localStorage.getItem(STORAGE);
-      let credits = savedCredits === null ? 2 : Number(savedCredits);
+  function imageFromData(dataUrl) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Не удалось открыть изображение.'));
+      img.src = dataUrl;
+    });
+  }
 
-      if (!Number.isInteger(credits) || credits < 0 || credits > 2) {
-        credits = 2;
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  function makeId() { return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8); }
+
+  function fmtTime(seconds) {
+    seconds = Math.max(0, Math.floor(seconds || 0));
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    return h ? `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+
+  function getTotalSeconds() { return scenes.reduce((sum, scene) => sum + Math.max(1, Number(scene.duration) || 1), 0); }
+
+  function getOutputSize() {
+    const q = $('videoQuality').value;
+    const format = $('videoFormat').value;
+    if (format === 'vertical') return q === '720' ? [720,1280] : [360,640];
+    if (format === 'square') return q === '720' ? [720,720] : [480,480];
+    return q === '720' ? [1280,720] : [854,480];
+  }
+
+  function setCanvasSize() {
+    const [w,h] = getOutputSize();
+    canvas.width = w; canvas.height = h;
+    drawFrame(0);
+  }
+
+  function updateDurationLabels() {
+    const total = getTotalSeconds();
+    $('totalDuration').textContent = fmtTime(total);
+    const bitrate = $('videoQuality').value === '720' ? 2.5 : 1.2;
+    const mb = total * bitrate * 1000 / 8 / 1024;
+    $('estimatedSize').textContent = mb >= 1024 ? (mb/1024).toFixed(2) + ' ГБ' : Math.round(mb) + ' МБ';
+    const addBtn = $('addScene');
+    addBtn.disabled = total >= MAX_SECONDS;
+  }
+
+  function renderAssets() {
+    const root = $('assets');
+    root.innerHTML = '';
+    if (!assets.length) {
+      root.innerHTML = '<div class="small">Изображения ещё не загружены.</div>';
+      return;
+    }
+    for (const item of assets) {
+      const box = document.createElement('div');
+      box.className = 'asset';
+      const img = document.createElement('img');
+      img.src = item.dataUrl; img.alt = item.name;
+      const info = document.createElement('div'); info.className = 'asset-info'; info.textContent = item.name;
+      const btn = document.createElement('button'); btn.className = 'secondary'; btn.textContent = 'В новую сцену';
+      btn.addEventListener('click', () => addScene({ imageId: item.id, text: '', duration: 10 }));
+      box.append(img, info, btn); root.appendChild(box);
+    }
+  }
+
+  function renderScenes() {
+    const root = $('sceneList'); root.innerHTML = '';
+    if (!scenes.length) {
+      const p = document.createElement('p'); p.className = 'small'; p.textContent = 'Сцен пока нет. Нажмите «Добавить сцену» или «Создать сцены из сценария».'; root.appendChild(p);
+      updateDurationLabels(); drawFrame(0); return;
+    }
+    scenes.forEach((scene, index) => {
+      const card = document.createElement('div'); card.className = 'scene'; card.dataset.sceneId = scene.id;
+      const options = assets.map(a => `<option value="${escapeHtml(a.id)}" ${scene.imageId === a.id ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('');
+      card.innerHTML = `
+        <div class="scene-head"><strong>Сцена ${index + 1}</strong><span class="small">${fmtTime(scene.duration)}</span></div>
+        <div class="scene-fields">
+          <div><label>Изображение сцены</label><select class="scene-image"><option value="">Без изображения / фон</option>${options}</select></div>
+          <div><label>Длительность, сек.</label><input class="scene-duration" type="number" min="1" max="7200" step="1" value="${Math.max(1,Number(scene.duration)||10)}"></div>
+        </div>
+        <label>Текст на экране / реплика</label><textarea class="scene-text" placeholder="Титр, короткая фраза или описание сцены">${escapeHtml(scene.text || '')}</textarea>
+        <div class="scene-actions"><button class="secondary move-up" type="button">↑ Выше</button><button class="secondary move-down" type="button">↓ Ниже</button><button class="secondary duplicate-scene" type="button">Дублировать</button><button class="danger delete-scene" type="button">Удалить</button></div>`;
+      root.appendChild(card);
+    });
+    updateDurationLabels(); drawFrame(0);
+  }
+
+  function addScene(scene = {}) {
+    if (getTotalSeconds() >= MAX_SECONDS) { alert('Достигнута максимальная длительность проекта — 2 часа.'); return; }
+    const item = { id: makeId(), imageId: scene.imageId || '', duration: Math.min(7200,Math.max(1,Number(scene.duration)||10)), text: scene.text || '' };
+    scenes.push(item); activeSceneId = item.id; renderScenes();
+  }
+
+  function updateSceneFromCard(card, field, value) {
+    const scene = scenes.find(s => s.id === card.dataset.sceneId);
+    if (!scene) return;
+    scene[field] = value;
+    if (field === 'duration') {
+      scene.duration = Math.min(7200, Math.max(1, Math.floor(Number(value)||1)));
+      const input = card.querySelector('.scene-duration');
+      if (input && input.value !== String(scene.duration)) input.value = scene.duration;
+    }
+    updateDurationLabels(); drawFrame(0);
+  }
+
+  $('sceneList').addEventListener('input', e => {
+    const card = e.target.closest('.scene'); if (!card) return;
+    if (e.target.classList.contains('scene-duration')) updateSceneFromCard(card,'duration',e.target.value);
+    if (e.target.classList.contains('scene-text')) updateSceneFromCard(card,'text',e.target.value);
+  });
+  $('sceneList').addEventListener('change', e => {
+    const card = e.target.closest('.scene'); if (!card) return;
+    if (e.target.classList.contains('scene-image')) { activeSceneId = card.dataset.sceneId; updateSceneFromCard(card,'imageId',e.target.value); }
+  });
+  $('sceneList').addEventListener('focusin', e => { const c=e.target.closest('.scene'); if(c) activeSceneId=c.dataset.sceneId; });
+  $('sceneList').addEventListener('click', e => {
+    const card=e.target.closest('.scene'); if(!card) return;
+    const idx=scenes.findIndex(s=>s.id===card.dataset.sceneId); if(idx<0) return;
+    if(e.target.classList.contains('delete-scene')) { scenes.splice(idx,1); renderScenes(); }
+    if(e.target.classList.contains('duplicate-scene')) { const copy={...scenes[idx],id:makeId()}; scenes.splice(idx+1,0,copy); renderScenes(); }
+    if(e.target.classList.contains('move-up') && idx>0) { [scenes[idx-1],scenes[idx]]=[scenes[idx],scenes[idx-1]]; renderScenes(); }
+    if(e.target.classList.contains('move-down') && idx<scenes.length-1) { [scenes[idx+1],scenes[idx]]=[scenes[idx],scenes[idx+1]]; renderScenes(); }
+  });
+
+  $('imageFiles').addEventListener('change', async e => {
+    const files = Array.from(e.target.files || []);
+    try {
+      for (const file of files) {
+        if (!file.type.startsWith('image/')) continue;
+        if (file.size > 20 * 1024 * 1024) { alert(`Файл ${file.name} больше 20 МБ — пропущен.`); continue; }
+        const dataUrl = await dataUrlFromFile(file);
+        const img = await imageFromData(dataUrl);
+        assets.push({ id:'asset_'+(nextAssetId++), name:file.name, dataUrl, img });
       }
-      localStorage.setItem(STORAGE, String(credits));
+      renderAssets(); renderScenes();
+    } catch (err) { alert(err.message || String(err)); }
+    e.target.value = '';
+  });
 
-      let lang = "en";
-      let videoBusy = false;
-      const $ = id => document.getElementById(id);
+  $('logoFile').addEventListener('change', async e => {
+    const file=e.target.files && e.target.files[0]; if(!file) return;
+    if(file.size>15*1024*1024){alert('Логотип должен быть меньше 15 МБ.');return;}
+    try { const dataUrl=await dataUrlFromFile(file); const img=await imageFromData(dataUrl); logo={name:file.name,dataUrl,img}; $('logoInfo').textContent='Добавлен: '+file.name; drawFrame(0); }
+    catch(err){alert(err.message||String(err));}
+    e.target.value='';
+  });
 
-      const translations = {
-        en: {
-          credits: "Free generations:",
-          tool: "Choose your AI tool:",
-          topic: "Describe your idea:",
-          generate: "⚡ Generate with AI",
-          working: "⏳ AI is working...",
-          copy: "📋 Copy Result",
-          empty: "Please enter your idea.",
-          noCredits: "Free generations used.",
-          error: "AI generation failed. Check the connection and try again.",
-          notice: "AI generation uses Puter.js. Users may need to sign in or approve usage. Availability and limits depend on Puter's current service terms.",
-          wallet: "💎 TON Wallet",
-          walletNote: "Connect your TON wallet using the official TON Connect interface. No payments are collected in this version.",
-          connected: "TON wallet connected.",
-          disconnected: "Wallet not connected.",
-          plan: "FREE",
-          videoTitle: "🎥 AI Video Generator",
-          videoIntro: "Turn your idea or generated script into a real short AI video clip.",
-          videoPrompt: "Describe what should happen in the video:",
-          videoPlaceholder: "Example: A cinematic shot of a futuristic city at night, flying cars passing between skyscrapers...",
-          format: "Video format:",
-          duration: "Clip duration:",
-          vertical: "Vertical 9:16 (TikTok / Reels)",
-          horizontal: "Horizontal 16:9 (YouTube)",
-          square: "Square 1:1",
-          useScript: "Use the generated script as visual reference",
-          generateVideo: "🎬 Generate AI Video",
-          videoWorking: "⏳ Generating video… this can take several minutes.",
-          testVideo: "▶ Test free sample",
-          videoReady: "Video is ready. Open or save it now; the provider link may be temporary.",
-          videoTestReady: "Sample video is ready. This is a demo clip, not a video generated from your prompt.",
-          videoEmpty: "Enter a video description or generate a script first.",
-          videoError: "Video generation failed.",
-          videoNotice: "Real AI video generation is billed to the user's Puter AI balance. The test sample does not generate your own prompt and does not use generation credits. Save your finished clip promptly because provider video links may be temporary.",
-          downloadVideo: "⬇ Open / save video",
-          confirmVideo: "Real video generation uses your Puter AI balance. MiniMax H3 Lite at 480p costs about $0.025 per second (about ${cost} for {seconds} seconds). This is not covered by this site's free text generations. Continue?",
-          confirmTest: "This opens a sample demo clip. It is not generated from your prompt and does not use video-generation credits. Continue?"
-        },
-        ru: {
-          credits: "Бесплатных генераций:",
-          tool: "Выберите инструмент ИИ:",
-          topic: "Опишите свою идею:",
-          generate: "⚡ Создать с помощью ИИ",
-          working: "⏳ ИИ работает...",
-          copy: "📋 Скопировать результат",
-          empty: "Введите свою идею.",
-          noCredits: "Бесплатные генерации закончились.",
-          error: "Не удалось выполнить генерацию. Проверьте интернет и попробуйте ещё раз.",
-          notice: "Генерация работает через Puter.js. Пользователю может потребоваться авторизация или подтверждение использования сервиса. Доступность и лимиты определяет Puter.",
-          wallet: "💎 TON Кошелёк",
-          walletNote: "Подключите TON-кошелёк через официальный интерфейс TON Connect. В этой версии платежи не принимаются.",
-          connected: "TON-кошелёк подключён.",
-          disconnected: "Кошелёк не подключён.",
-          plan: "БЕСПЛАТНО",
-          videoTitle: "🎥 Генератор ИИ-видео",
-          videoIntro: "Превратите свою идею или созданный сценарий в настоящий короткий видеоролик с помощью ИИ.",
-          videoPrompt: "Опишите, что должно происходить в видео:",
-          videoPlaceholder: "Например: кинематографичный вид футуристического города ночью, летающие автомобили пролетают между небоскрёбами...",
-          format: "Формат видео:",
-          duration: "Длительность ролика:",
-          vertical: "Вертикальный 9:16 (TikTok / Reels)",
-          horizontal: "Горизонтальный 16:9 (YouTube)",
-          square: "Квадратный 1:1",
-          useScript: "Использовать созданный сценарий как основу для видео",
-          generateVideo: "🎬 Создать ИИ-видео",
-          videoWorking: "⏳ Создаётся видео… Это может занять несколько минут.",
-          testVideo: "▶ Проверить на бесплатном примере",
-          videoReady: "Видео готово. Откройте или сохраните его сейчас: ссылка поставщика может быть временной.",
-          videoTestReady: "Пример видео готов. Это демонстрационный ролик, а не видео по вашему запросу.",
-          videoEmpty: "Введите описание видео или сначала создайте сценарий.",
-          videoError: "Не удалось создать видео.",
-          videoNotice: "Реальная генерация видео оплачивается из баланса Puter AI пользователя. Тестовый пример не создаётся по вашему запросу и не расходует кредиты на генерацию видео. Сохраните готовый ролик сразу: ссылка поставщика может быть временной.",
-          downloadVideo: "⬇ Открыть / сохранить видео",
-          confirmVideo: "Создание настоящего видео использует баланс Puter AI. MiniMax H3 Lite в разрешении 480p стоит около $0,025 за секунду (примерно ${cost} за {seconds} секунд). Это не входит в бесплатные текстовые генерации сайта. Продолжить?",
-          confirmTest: "Откроется демонстрационный ролик. Он не создан по вашему запросу и не расходует кредиты на генерацию видео. Продолжить?"
-        }
+  async function setAudioFile(file, kind) {
+    if (!file) return;
+    if (!file.type.startsWith('audio/')) { alert('Выберите аудиофайл.'); return; }
+    if (file.size > 100*1024*1024) { alert('Аудиофайл больше 100 МБ.'); return; }
+    const dataUrl = await dataUrlFromFile(file);
+    if (kind==='voice') { voiceData={name:file.name,dataUrl}; $('voiceInfo').textContent='Выбрано: '+file.name; }
+    else { musicData={name:file.name,dataUrl}; $('musicInfo').textContent='Выбрано: '+file.name; }
+  }
+  $('voiceFile').addEventListener('change',e=>setAudioFile(e.target.files[0],'voice').catch(err=>alert(err.message)));
+  $('musicFile').addEventListener('change',e=>setAudioFile(e.target.files[0],'music').catch(err=>alert(err.message)));
+
+  $('logoSize').addEventListener('input',()=>{$('logoSizeValue').textContent=$('logoSize').value+'%';drawFrame(0);});
+  $('logoOpacity').addEventListener('input',()=>{$('logoOpacityValue').textContent=$('logoOpacity').value+'%';drawFrame(0);});
+  $('logoPosition').addEventListener('change',()=>drawFrame(0));
+  $('videoFormat').addEventListener('change',setCanvasSize);
+  $('videoQuality').addEventListener('change',()=>{setCanvasSize();updateDurationLabels();});
+  $('globalTitle').addEventListener('input',()=>drawFrame(0));
+  $('globalSub').addEventListener('input',()=>drawFrame(0));
+
+  function wrapText(text, maxWidth, font) {
+    ctx.font = font;
+    const words = String(text||'').split(/\s+/); const lines=[]; let line='';
+    for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth && line){lines.push(line);line=word;}else line=test;}
+    if(line) lines.push(line); return lines;
+  }
+
+  function drawImageCover(img, x, y, w, h, progress=0) {
+    if(!img || !img.width || !img.height) return;
+    const base=Math.max(w/img.width,h/img.height);
+    const zoom=1+0.055*Math.min(1,Math.max(0,progress));
+    const dw=img.width*base*zoom, dh=img.height*base*zoom;
+    const sway=(progress-.5)*w*.035;
+    ctx.save(); ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+    ctx.drawImage(img,x+(w-dw)/2+sway,y+(h-dh)/2,dw,dh);
+    ctx.restore();
+  }
+
+  function drawLogo() {
+    if(!logo || !logo.img) return;
+    const W=canvas.width,H=canvas.height, size=Number($('logoSize').value)/100;
+    const maxW=W*size, ratio=logo.img.width/logo.img.height;
+    let w=maxW,h=w/ratio; if(h>H*.28){h=H*.28;w=h*ratio;}
+    const pad=Math.max(18,W*.025); const pos=$('logoPosition').value; let x=pad,y=pad;
+    if(pos==='br'){x=W-w-pad;y=H-h-pad;} else if(pos==='tr'){x=W-w-pad;y=pad;} else if(pos==='bl'){x=pad;y=H-h-pad;} else if(pos==='center'){x=(W-w)/2;y=(H-h)/2;}
+    ctx.save();ctx.globalAlpha=Number($('logoOpacity').value)/100;ctx.drawImage(logo.img,x,y,w,h);ctx.restore();
+  }
+
+  function drawFrame(elapsed) {
+    const W=canvas.width,H=canvas.height;
+    ctx.fillStyle='#0d1b2c';ctx.fillRect(0,0,W,H);
+    const total=getTotalSeconds(); let cursor=0; let chosen=scenes[0]||null; let progress=0;
+    for(const sc of scenes){const d=Math.max(1,Number(sc.duration)||1);if(elapsed<cursor+d){chosen=sc;progress=(elapsed-cursor)/d;break;}cursor+=d;chosen=sc;progress=1;}
+    if(chosen){const item=assets.find(a=>a.id===chosen.imageId);if(item)drawImageCover(item.img,0,0,W,H,progress);}
+    if(!chosen || !assets.some(a=>a.id===chosen.imageId)){
+      const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#102c4b');grad.addColorStop(1,'#060b15');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='rgba(62,177,207,.12)';ctx.beginPath();ctx.arc(W*.76,H*.26,Math.min(W,H)*.27,0,Math.PI*2);ctx.fill();
+    }
+    const hasTitle=$('globalTitle').value.trim();
+    if(hasTitle){const title=hasTitle;const font=`bold ${Math.max(22,W*.038)}px Arial`;const lines=wrapText(title,W*.84,font).slice(0,3);const lineH=Math.max(28,W*.046);const y=H*.12;
+      ctx.save();ctx.fillStyle='rgba(0,0,0,.34)';ctx.fillRect(W*.045,y-lineH*.8,W*.91,lines.length*lineH+lineH*.45);ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=10;lines.forEach((line,i)=>ctx.fillText(line,W/2,y+i*lineH,W*.86));ctx.restore();}
+    if(chosen && chosen.text){const font=`bold ${Math.max(20,W*.032)}px Arial`;const lines=wrapText(chosen.text,W*.84,font).slice(0,5);const lineH=Math.max(26,W*.04);const boxH=lines.length*lineH+lineH*.7;const top=H-boxH-H*.07;
+      ctx.save();ctx.fillStyle='rgba(0,0,0,.57)';ctx.fillRect(W*.05,top,W*.9,boxH);ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=5;lines.forEach((line,i)=>ctx.fillText(line,W/2,top+lineH*.55+i*lineH,W*.84));ctx.restore();}
+    if($('globalSub').value.trim()){
+      ctx.save();ctx.font=`bold ${Math.max(14,W*.022)}px Arial`;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#ffe39b';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText($('globalSub').value.trim(),W/2,H-H*.025,W*.9);ctx.restore();}
+    drawLogo();
+  }
+
+  function stopPreview(){previewing=false;if(previewFrame)cancelAnimationFrame(previewFrame);previewFrame=0;$('previewBtn').textContent='▶ Предпросмотр';drawFrame(0);}
+  function previewTick(now){if(!previewing)return;const duration=getTotalSeconds();if(!duration){stopPreview();return;}const elapsed=((now-previewStart)/1000)%duration;drawFrame(elapsed);previewFrame=requestAnimationFrame(previewTick);}
+  $('previewBtn').addEventListener('click',()=>{if(previewing){stopPreview();return;}if(!scenes.length){alert('Сначала добавьте хотя бы одну сцену.');return;}previewing=true;previewStart=performance.now();$('previewBtn').textContent='■ Остановить предпросмотр';previewFrame=requestAnimationFrame(previewTick);});
+
+  $('addScene').addEventListener('click',()=>addScene());
+  $('autoScenes').addEventListener('click',()=>{
+    const raw=$('script').value.trim();if(!raw){alert('Сначала создайте или вставьте сценарий.');return;}
+    let parts=raw.split(/\n\s*\n/).map(s=>s.trim()).filter(s=>s.length>20);
+    if(parts.length<2) parts=raw.split(/\n+/).map(s=>s.trim()).filter(s=>s.length>20);
+    parts=parts.slice(0,80);
+    if(!parts.length) parts=[raw];
+    if(scenes.length && !confirm('Заменить текущие сцены новыми сценами из сценария?'))return;
+    scenes=parts.map((text,i)=>({id:makeId(),imageId:'',duration:15,text:text.slice(0,500)}));
+    if(getTotalSeconds()>MAX_SECONDS){scenes=scenes.slice(0,Math.floor(MAX_SECONDS/15));}
+    renderScenes();
+  });
+
+  $('makeScript').addEventListener('click',async()=>{
+    const topic=$('topic').value.trim();if(!topic){alert('Введите тему ролика.');return;}
+    if(!window.puter?.ai?.chat){$('aiStatus').textContent='Puter AI не загрузился. Обновите страницу.';return;}
+    const btn=$('makeScript');btn.disabled=true;$('aiStatus').textContent='ИИ готовит сценарий…';
+    try{
+      const kind=$('scriptType').value;const language=$('scriptLanguage').value==='ru'?'Russian':'English';
+      const prompt=`You are an experienced film screenwriter and video producer. Write in ${language}. Make a production-ready detailed video script about: ${topic}. Format: ${kind}. Create a clear sequence of 8 to 20 scenes. For every scene provide: Scene number and title; estimated duration in seconds; visual action and composition; camera movement; on-screen caption (short); voiceover/dialogue. Add opening hook and closing call-to-action. Keep character and brand appearance consistent. Do not invent factual claims or guaranteed investment returns. Separate scenes with a blank line.`;
+      const response=await puter.ai.chat(prompt);const result=typeof response==='string'?response:(response?.message?.content||response?.text||JSON.stringify(response,null,2));
+      $('script').value=String(result);$('aiStatus').textContent='Сценарий создан. Нажмите «Создать сцены из сценария». Доступность и лимиты ИИ определяет Puter.';
+    }catch(err){console.error(err);$('aiStatus').textContent='Ошибка ИИ: '+(err.message||String(err));}
+    finally{btn.disabled=false;}
+  });
+  $('splitScript').addEventListener('click',()=>$('autoScenes').click());
+  $('copyScript').addEventListener('click',async()=>{const value=$('script').value;if(!value){alert('Сценарий пуст.');return;}try{await navigator.clipboard.writeText(value);alert('Сценарий скопирован.');}catch(_){$('script').select();alert('Нажмите Ctrl+C.');}});
+
+  $('makeImage').addEventListener('click',async()=>{
+    const prompt=$('aiImagePrompt').value.trim();if(!prompt){alert('Опишите изображение.');return;}
+    if(!window.puter?.ai?.txt2img){$('imageAiStatus').textContent='Puter AI не загрузился.';return;}
+    const btn=$('makeImage');btn.disabled=true;$('imageAiStatus').textContent='Создаётся изображение…';
+    try{
+      const out=await puter.ai.txt2img(prompt,{ratio:{w:16,h:9}});let dataUrl=out?.src||String(out);
+      if(!dataUrl.startsWith('data:')){const response=await fetch(dataUrl);if(!response.ok)throw new Error('Не удалось загрузить готовую картинку. Сохраните её вручную и добавьте через загрузку изображений.');const blob=await response.blob();dataUrl=await dataUrlFromFile(new File([blob],'AI-image.png',{type:blob.type||'image/png'}));}
+      const img=await imageFromData(dataUrl);const item={id:'asset_'+(nextAssetId++),name:'AI image '+nextAssetId+'.png',dataUrl,img};assets.push(item);renderAssets();
+      if(activeSceneId){const scene=scenes.find(s=>s.id===activeSceneId);if(scene)scene.imageId=item.id;renderScenes();}else if(scenes.length){scenes[0].imageId=item.id;renderScenes();}else addScene({imageId:item.id});
+      $('imageAiStatus').textContent='Изображение добавлено в библиотеку и назначено сцене.';
+    }catch(err){console.error(err);$('imageAiStatus').textContent='Ошибка: '+(err.message||String(err));}
+    finally{btn.disabled=false;}
+  });
+
+  function downloadBlob(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+
+  $('saveProject').addEventListener('click',async()=>{
+    try{
+      const project={version:1,createdAt:new Date().toISOString(),topic:$('topic').value,script:$('script').value,scriptType:$('scriptType').value,scriptLanguage:$('scriptLanguage').value,
+        format:$('videoFormat').value,quality:$('videoQuality').value,globalTitle:$('globalTitle').value,globalSub:$('globalSub').value,
+        assets:assets.map(({id,name,dataUrl})=>({id,name,dataUrl})),logo:logo?{name:logo.name,dataUrl:logo.dataUrl}:null,voice:voiceData,music:musicData,
+        logoPosition:$('logoPosition').value,logoSize:$('logoSize').value,logoOpacity:$('logoOpacity').value,scenes};
+      const blob=new Blob([JSON.stringify(project)],{type:'application/json'});downloadBlob(blob,'viral-ai-project.json');
+    }catch(err){alert('Не удалось сохранить проект: '+(err.message||String(err)));}
+  });
+  $('loadProjectBtn').addEventListener('click',()=>$('projectFile').click());
+  $('projectFile').addEventListener('change',async e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    try{
+      const project=JSON.parse(await file.text());if(!project||!Array.isArray(project.scenes)||!Array.isArray(project.assets))throw new Error('Неверный файл проекта.');
+      assets.length=0;for(const a of project.assets){const img=await imageFromData(a.dataUrl);assets.push({id:a.id||makeId(),name:a.name||'image',dataUrl:a.dataUrl,img});}
+      logo=project.logo?{...project.logo,img:await imageFromData(project.logo.dataUrl)}:null;
+      voiceData=project.voice||null;musicData=project.music||null;scenes=project.scenes.map(s=>({...s,id:s.id||makeId()}));
+      $('topic').value=project.topic||'';$('script').value=project.script||'';$('scriptType').value=project.scriptType||'promo';$('scriptLanguage').value=project.scriptLanguage||'ru';
+      $('videoFormat').value=project.format||'horizontal';$('videoQuality').value=project.quality||'720';$('globalTitle').value=project.globalTitle||'';$('globalSub').value=project.globalSub||'';
+      $('logoPosition').value=project.logoPosition||'br';$('logoSize').value=project.logoSize||16;$('logoOpacity').value=project.logoOpacity||90;
+      $('logoSizeValue').textContent=$('logoSize').value+'%';$('logoOpacityValue').textContent=$('logoOpacity').value+'%';
+      $('logoInfo').textContent=logo?'Добавлен: '+logo.name:'Логотип пока не добавлен.';$('voiceInfo').textContent=voiceData?'Выбрано: '+voiceData.name:'Аудиодорожка диктора не выбрана.';$('musicInfo').textContent=musicData?'Выбрано: '+musicData.name:'Музыка не выбрана.';
+      nextAssetId=assets.length+1;renderAssets();renderScenes();setCanvasSize();$('exportStatus').textContent='Проект загружен.';
+    }catch(err){alert('Ошибка открытия проекта: '+(err.message||String(err)));}
+    e.target.value='';
+  });
+
+  function chooseMime(){
+    const options=['video/mp4;codecs="avc1.42E01E,mp4a.40.2"','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+    for(const type of options){try{if(MediaRecorder.isTypeSupported(type))return type;}catch(_){}}
+    return '';
+  }
+
+  async function createAudioMix(){
+    const entries=[];
+    if(voiceData)entries.push({data:voiceData,loop:false,volume:1});
+    if(musicData)entries.push({data:musicData,loop:true,volume:.34});
+    if(!entries.length)return null;
+    audioContext=new (window.AudioContext||window.webkitAudioContext)();
+    const destination=audioContext.createMediaStreamDestination();
+    audioElements=[];
+    for(const entry of entries){
+      const audio=new Audio(entry.data.dataUrl);audio.loop=entry.loop;audio.preload='auto';audio.volume=1;
+      const source=audioContext.createMediaElementSource(audio);const gain=audioContext.createGain();gain.gain.value=entry.volume;
+      source.connect(gain);gain.connect(destination);gain.connect(audioContext.destination);audioElements.push(audio);
+    }
+    await audioContext.resume();
+    for(const audio of audioElements){audio.currentTime=0;await audio.play();}
+    return destination.stream.getAudioTracks();
+  }
+
+  function cleanupMedia(){
+    for(const a of audioElements){try{a.pause();a.src='';}catch(_){}}
+    audioElements=[];
+    if(audioContext){audioContext.close().catch(()=>{});audioContext=null;}
+    for(const stream of mediaStreams){for(const track of stream.getTracks())track.stop();}
+    mediaStreams=[];
+  }
+
+  function setExportUi(active){$('exportBtn').disabled=active;$('pauseBtn').disabled=!active;$('cancelBtn').disabled=!active;$('previewBtn').disabled=active;}
+
+  function stopRecorder(cancel=false){
+    if(!recorder || recorder.state==='inactive')return;
+    if(recordingState)recordingState.cancelled=cancel;
+    try{recorder.stop();}catch(err){console.error(err);}
+  }
+
+  $('pauseBtn').addEventListener('click',()=>{
+    if(!recorder||!recordingState)return;
+    if(!recordingState.paused){
+      recordingState.elapsedBefore=getElapsed();recordingState.paused=true;recordingState.pausedAt=performance.now();
+      recorder.pause();audioContext?.suspend();$('pauseBtn').textContent='Продолжить';
+      $('exportStatus').textContent='Запись приостановлена на '+fmtTime(recordingState.elapsedBefore)+'.';
+    }else{
+      recordingState.startStamp=performance.now();recordingState.paused=false;recorder.resume();audioContext?.resume();$('pauseBtn').textContent='Пауза';
+    }
+  });
+  $('cancelBtn').addEventListener('click',()=>{if(confirm('Остановить и отменить текущий экспорт?'))stopRecorder(true);});
+
+  function getElapsed(){
+    if(!recordingState)return 0;
+    if(recordingState.paused)return recordingState.elapsedBefore;
+    return recordingState.elapsedBefore+(performance.now()-recordingState.startStamp)/1000;
+  }
+
+  async function exportVideo(){
+    stopPreview();
+    if(!scenes.length){alert('Добавьте хотя бы одну сцену.');return;}
+    const total=getTotalSeconds();
+    if(total<1||total>MAX_SECONDS){alert('Длительность должна быть от 1 секунды до 2 часов.');return;}
+    if(!window.MediaRecorder||!canvas.captureStream){alert('Этот браузер не поддерживает запись Canvas. Используйте актуальную версию Chrome, Edge или Opera.');return;}
+    const mime=chooseMime();if(!mime){alert('Браузер не поддерживает доступный формат записи видео.');return;}
+    const extension=mime.startsWith('video/mp4')?'mp4':'webm';
+    const canDisk=typeof window.showSaveFilePicker==='function';
+    if(!canDisk && total>FALLBACK_SECONDS){alert('В этом браузере нет безопасной прямой записи на диск. Для защиты памяти экспорт ограничен 10 минутами. Откройте проект в браузере с поддержкой сохранения файла напрямую на диск либо уменьшите длительность до 10 минут.');return;}
+    let writable=null;
+    if(canDisk){
+      try{
+        const handle=await window.showSaveFilePicker({suggestedName:'viral-ai-video.'+extension,types:[{description:'Видео',accept:{[mime.split(';')[0]]:['.'+extension]}}]});
+        writable=await handle.createWritable();
+      }catch(err){if(err.name==='AbortError')return;alert('Не удалось открыть файл для записи: '+(err.message||String(err)));return;}
+    }
+    setCanvasSize();
+    const stream=canvas.captureStream(24);mediaStreams=[stream];
+    try{
+      const audioTracks=await createAudioMix();if(audioTracks)audioTracks.forEach(track=>stream.addTrack(track));
+    }catch(err){cleanupMedia();if(writable)await writable.abort().catch(()=>{});alert('Не удалось подключить аудио: '+(err.message||String(err)));return;}
+    const bitrate=$('videoQuality').value==='720'?2500000:1200000;
+    let chunks=[];let writeQueue=Promise.resolve();let writeError=null;
+    try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:bitrate,audioBitsPerSecond:128000});}
+    catch(err){cleanupMedia();if(writable)await writable.abort().catch(()=>{});alert('Не удалось запустить запись: '+(err.message||String(err)));return;}
+    recordingState={total,elapsedBefore:0,startStamp:performance.now(),paused:false,cancelled:false,writable,writeQueue:null,chunks:null,mime,extension};
+    recordingState.chunks=chunks;
+    recorder.ondataavailable=event=>{
+      if(!event.data||!event.data.size)return;
+      if(writable){writeQueue=writeQueue.then(()=>writable.write(event.data)).catch(err=>{writeError=err;try{if(recorder&&recorder.state!=='inactive')recorder.stop();}catch(_){}});}
+      else chunks.push(event.data);
+    };
+    recorder.onerror=event=>{console.error('MediaRecorder error',event.error);$('exportStatus').textContent='Ошибка записи: '+(event.error?.message||'неизвестная ошибка');};
+    recorder.onstop=async()=>{
+      clearInterval(exportClock);cancelAnimationFrame(previewFrame);cleanupMedia();setExportUi(false);$('pauseBtn').textContent='Пауза';
+      const state=recordingState;recordingState=null;recorder=null;
+      try{
+        if(state.cancelled){if(writable)await writable.abort();$('exportStatus').textContent='Экспорт отменён. Незавершённый файл удалён, если браузер поддерживает отмену записи.';chunks=[];return;}
+        if(writable){await writeQueue;if(writeError)throw writeError;await writable.close();$('exportStatus').textContent='Видео сохранено на диск: '+extension.toUpperCase()+'.';}
+        else{const blob=new Blob(chunks,{type:mime});downloadBlob(blob,'viral-ai-video.'+extension);$('exportStatus').textContent='Видео собрано и загружено. Формат: '+extension.toUpperCase()+'.';chunks=[];}
+        $('progressBar').style.width='100%';
+      }catch(err){console.error(err);if(writable)await writable.abort().catch(()=>{});$('exportStatus').textContent='Ошибка сохранения: '+(err.message||String(err));}
+    };
+    try{
+      drawFrame(0);recorder.start(2000);setExportUi(true);$('exportStatus').textContent='Запись началась. Не закрывайте вкладку и не выключайте компьютер.';
+      const tick=()=>{
+        if(!recordingState||!recorder)return;
+        const elapsed=getElapsed();drawFrame(Math.min(elapsed,total));
+        const percent=Math.min(100,elapsed/total*100);$('progressBar').style.width=percent.toFixed(1)+'%';
+        $('exportStatus').textContent=`Записывается видео: ${fmtTime(elapsed)} / ${fmtTime(total)} (${percent.toFixed(1)}%).`;
+        if(elapsed>=total){stopRecorder(false);return;}
+        if(!recordingState.paused)requestAnimationFrame(tick);else exportClock=setTimeout(tick,500);
       };
+      requestAnimationFrame(tick);
+    }catch(err){console.error(err);stopRecorder(true);}
+  }
 
-      function render() {
-        const t = translations[lang];
-        $("creditsLabel").textContent = t.credits;
-        $("credits").textContent = String(credits);
-        $("plan").textContent = t.plan;
-        $("toolLabel").textContent = t.tool;
-        $("topicLabel").textContent = t.topic;
-        $("generate").textContent = t.generate;
-        $("copy").textContent = t.copy;
-        $("notice").textContent = t.notice;
-        $("walletTitle").textContent = t.wallet;
-        $("walletNote").textContent = t.walletNote;
-        $("walletStatus").textContent = window.tonWalletConnected ? t.connected : t.disconnected;
-        $("videoTitle").textContent = t.videoTitle;
-        $("videoIntro").textContent = t.videoIntro;
-        $("videoPromptLabel").textContent = t.videoPrompt;
-        $("videoPrompt").placeholder = t.videoPlaceholder;
-        $("formatLabel").textContent = t.format;
-        $("durationLabel").textContent = t.duration;
-        $("formatVertical").textContent = t.vertical;
-        $("formatHorizontal").textContent = t.horizontal;
-        $("formatSquare").textContent = t.square;
-        $("useScriptLabel").textContent = t.useScript;
-        $("generateVideo").textContent = videoBusy ? t.videoWorking : t.generateVideo;
-        $("testVideo").textContent = t.testVideo;
-        $("videoNotice").textContent = t.videoNotice;
-        $("downloadVideo").textContent = t.downloadVideo;
-      }
+  $('exportBtn').addEventListener('click',exportVideo);
 
-      $("langBtn").addEventListener("click", () => {
-        lang = lang === "en" ? "ru" : "en";
-        render();
-      });
+  // TON Connect: connect-only display. No payments or token transfers are requested.
+  try{
+    if(window.TON_CONNECT_UI){
+      const ton=new TON_CONNECT_UI.TonConnectUI({manifestUrl:MANIFEST,buttonRootId:'ton-connect'});
+      $('walletStatus').textContent=ton.wallet?'TON-кошелёк подключён.':'Кошелёк не подключён.';
+      ton.onStatusChange(wallet=>{$('walletStatus').textContent=wallet?'TON-кошелёк подключён.':'Кошелёк не подключён.';});
+    }else{$('walletStatus').textContent='Библиотека TON Connect недоступна.';}
+  }catch(err){console.warn('TON Connect unavailable',err);$('walletStatus').textContent='Не удалось подключить TON Connect.';}
 
-      function createPrompt(type, topic) {
-        if (type === "script") {
-          return `You are a professional viral video producer.\n\nCreate a complete TikTok and YouTube Shorts production script.\n\nTopic: ${topic}\n\nInclude:\n1. Powerful opening hook.\n2. Four cinematic scenes.\n3. Detailed English AI video prompts.\n4. Camera movements.\n5. Lighting and atmosphere.\n6. Voiceover.\n7. Sound effects.\n8. Video caption.\n9. Ten relevant hashtags.\n\nMake the video engaging and professional. Respond in ${lang === "en" ? "English" : "Russian"}.`;
-        }
-
-        if (type === "income") {
-          return `Create a realistic online income action plan.\n\nTopic: ${topic}\n\nInclude:\n1. Three possible methods.\n2. Required skills.\n3. Free tools.\n4. Step-by-step instructions.\n5. How to find clients.\n6. Realistic expectations.\n7. Scam warnings.\n\nDo not promise guaranteed earnings. Respond in ${lang === "en" ? "English" : "Russian"}.`;
-        }
-
-        if (type === "seo") {
-          return `Create professional SEO content.\n\nTopic: ${topic}\n\nInclude:\n1. Five engaging titles.\n2. SEO description.\n3. Fifteen relevant hashtags.\n4. Three opening hooks.\n5. Audience targeting suggestions.\n\nRespond in ${lang === "en" ? "English" : "Russian"}.`;
-        }
-
-        if (type === "story") {
-          return `You are a professional screenwriter. Create an original animated cartoon story.\n\nTopic: ${topic}\n\nInclude:\n1. Story title.\n2. Main characters.\n3. Character descriptions.\n4. Scene-by-scene storyboard.\n5. Dialogue.\n6. Camera directions.\n7. Visual prompts in English.\n8. Ending.\n\nMake characters visually consistent. Respond in ${lang === "en" ? "English" : "Russian"}.`;
-        }
-
-        if (type === "marketing") {
-          return `You are a professional digital marketing strategist. Create a marketing strategy.\n\nTopic: ${topic}\n\nInclude:\n1. Target audience.\n2. Positioning.\n3. Social media strategy.\n4. Content calendar.\n5. Organic traffic.\n6. Growth tactics.\n7. Monetization.\n8. Practical first steps.\n\nRespond in ${lang === "en" ? "English" : "Russian"}.`;
-        }
-
-        return `You are a cryptocurrency content specialist.\n\nTopic: ${topic}\n\nCreate:\n1. Professional crypto project presentation.\n2. Market education content.\n3. Social media posts.\n4. Community growth strategy.\n5. Content calendar.\n6. Risk warnings.\n\nDo not invent market data or promise investment returns. Respond in ${lang === "en" ? "English" : "Russian"}.`;
-      }
-
-      function extractText(response) {
-        if (typeof response === "string") return response;
-
-        const content = response && response.message && response.message.content;
-        if (typeof content === "string") return content;
-        if (Array.isArray(content)) {
-          return content.map(part => {
-            if (typeof part === "string") return part;
-            return part && (part.text || part.content) ? (part.text || part.content) : "";
-          }).filter(Boolean).join("\n");
-        }
-        if (response && typeof response.text === "string") return response.text;
-        return JSON.stringify(response, null, 2);
-      }
-
-      async function generate() {
-        const topic = $("topic").value.trim();
-        const t = translations[lang];
-
-        if (!topic) {
-          alert(t.empty);
-          return;
-        }
-
-        if (credits <= 0) {
-          alert(t.noCredits);
-          return;
-        }
-
-        if (!window.puter || !puter.ai || typeof puter.ai.chat !== "function") {
-          $("output").style.display = "block";
-          $("output").textContent = "Puter.js did not load. Check your internet connection, reload the page, and try again.";
-          return;
-        }
-
-        const button = $("generate");
-        const output = $("output");
-        button.disabled = true;
-        button.textContent = t.working;
-        output.style.display = "block";
-        output.textContent = t.working;
-        $("copy").hidden = true;
-
-        try {
-          const prompt = createPrompt($("tool").value, topic);
-          const response = await puter.ai.chat(prompt);
-          const result = extractText(response);
-
-          if (!result || result === "null" || result === "{}") {
-            throw new Error("The AI service returned an empty response.");
-          }
-
-          output.textContent = result;
-          if (!$('videoPrompt').dataset.userEdited) {
-            $('videoPrompt').value = `Create a cinematic, visually engaging short video about: ${topic}. Choose the strongest visual moment from the generated script. Show clear physical action, expressive motion, smooth camera movement, professional cinematic lighting, and a coherent realistic scene. No subtitles, no captions, no written text, no logos.`;
-          }
-          credits = Math.max(0, credits - 1);
-          localStorage.setItem(STORAGE, String(credits));
-          $("copy").hidden = false;
-        } catch (error) {
-          console.error("ViralAI generation error:", error);
-          const details = error && error.message ? "\n\nDetails: " + error.message : "";
-          output.textContent = t.error + details;
-        } finally {
-          button.disabled = false;
-          render();
-        }
-      }
-
-      $("generate").addEventListener("click", generate);
-
-      $("copy").addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText($("output").textContent);
-          alert(lang === "en" ? "Copied!" : "Скопировано!");
-        } catch (error) {
-          alert(lang === "en"
-            ? "Select and copy the text manually."
-            : "Выделите и скопируйте текст вручную.");
-        }
-      });
-
-      // Mark manually edited prompts so script generation won't overwrite the user's wording.
-      $("videoPrompt").addEventListener("input", () => {
-        $("videoPrompt").dataset.userEdited = "true";
-      });
-
-      function videoErrorText(error) {
-        const message = error && (error.message || error.toString())
-          ? (error.message || error.toString())
-          : "Unknown error";
-        const code = error && (error.code || error.errorCode) ? ` [${error.code || error.errorCode}]` : "";
-        return `${translations[lang].videoError}${code}\n${message}`;
-      }
-
-      function showVideo(video, isTest) {
-        const stage = $("videoResult");
-        const player = $("generatedVideo");
-        const url = video && (video.src || video.getAttribute("src"));
-        if (!url) throw new Error("The video service returned no playable video URL.");
-
-        player.pause();
-        player.removeAttribute("src");
-        player.load();
-        player.src = url;
-        player.controls = true;
-        player.playsInline = true;
-        stage.hidden = false;
-
-        const link = $("downloadVideo");
-        link.href = url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        if (url.startsWith("data:video/")) {
-          link.download = "viral-ai-video.mp4";
-          link.target = "_self";
-        } else {
-          link.removeAttribute("download");
-        }
-
-        $("videoStatus").textContent = isTest ? translations[lang].videoTestReady : translations[lang].videoReady;
-        stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
-
-      function getVideoPrompt() {
-        const typedPrompt = $("videoPrompt").value.trim();
-        const topic = $("topic").value.trim();
-        const scriptText = $("output").textContent.trim();
-
-        if (!typedPrompt && !topic && !scriptText) {
-          throw new Error(translations[lang].videoEmpty);
-        }
-
-        const mainPrompt = typedPrompt || `Create a cinematic short video about: ${topic}. Show clear action, realistic movement, professional lighting and smooth camera movement. No subtitles or written text.`;
-        let combined = mainPrompt;
-
-        if ($("useScript").checked && scriptText && scriptText !== translations[lang].working) {
-          combined += `\n\nUse this generated script as creative reference. Choose one coherent, visually strongest moment; do not create a text collage:\n${scriptText.slice(0, 4300)}`;
-        }
-
-        return combined.slice(0, 6900);
-      }
-
-      async function runVideoGeneration(testMode) {
-        const t = translations[lang];
-        if (!window.puter || !puter.ai || typeof puter.ai.txt2vid !== "function") {
-          $("videoStatus").textContent = "Puter.js video generation API did not load. Refresh the page and try again.";
-          return;
-        }
-
-        let prompt;
-        try {
-          prompt = getVideoPrompt();
-        } catch (error) {
-          $("videoStatus").textContent = error.message;
-          return;
-        }
-
-        if (!testMode) {
-          const secondsForPrice = Number($("videoSeconds").value);
-          const approximateCost = (secondsForPrice * 0.025).toFixed(2);
-          const priceWarning = t.confirmVideo
-            .replace("{cost}", approximateCost)
-            .replace("{seconds}", String(secondsForPrice));
-          if (!window.confirm(priceWarning)) return;
-        }
-        if (testMode && !window.confirm(t.confirmTest)) return;
-
-        const button = testMode ? $("testVideo") : $("generateVideo");
-        const otherButton = testMode ? $("generateVideo") : $("testVideo");
-        videoBusy = true;
-        button.disabled = true;
-        otherButton.disabled = true;
-        $("videoStatus").textContent = t.videoWorking;
-        $("videoResult").hidden = true;
-        render();
-
-        try {
-          let video;
-          if (testMode) {
-            // Puter test mode returns a sample clip and does not call a video provider.
-            video = await puter.ai.txt2vid(prompt, true);
-          } else {
-            const format = $("videoFormat").value;
-            const dimensions = format === "horizontal"
-              ? { width: 1280, height: 720 }
-              : format === "square"
-                ? { width: 720, height: 720 }
-                : { width: 720, height: 1280 };
-            const seconds = Number($("videoSeconds").value);
-
-            // MiniMax H3 Lite supports 4–15 seconds and 480p output.
-            // Video is charged to the user's own Puter AI balance, not this site's text counter.
-            video = await puter.ai.txt2vid(prompt, {
-              model: "minimax-h3-lite",
-              seconds,
-              size: "480p",
-              width: dimensions.width,
-              height: dimensions.height
-            });
-          }
-          showVideo(video, testMode);
-        } catch (error) {
-          console.error("ViralAI video generation error:", error);
-          $("videoStatus").textContent = videoErrorText(error);
-        } finally {
-          videoBusy = false;
-          button.disabled = false;
-          otherButton.disabled = false;
-          render();
-        }
-      }
-
-      $("generateVideo").addEventListener("click", () => runVideoGeneration(false));
-      $("testVideo").addEventListener("click", () => runVideoGeneration(true));
-
-      // TON CONNECT: wallet connection only; this version does not collect payments.
-      try {
-        if (window.TON_CONNECT_UI) {
-          const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-            manifestUrl: MANIFEST,
-            buttonRootId: "ton-connect"
-          });
-
-          window.tonWalletConnected = !!tonConnectUI.wallet;
-          tonConnectUI.onStatusChange(wallet => {
-            window.tonWalletConnected = !!wallet;
-            render();
-          });
-        } else {
-          $("walletStatus").textContent = "TON Connect library unavailable.";
-        }
-      } catch (error) {
-        console.error("TON Connect:", error);
-        $("walletStatus").textContent = "TON wallet connection unavailable.";
-      }
-
-      render();
-    })();
-  </script>
+  // Restore the basic editing workspace. Project media itself is deliberately not uploaded to a server.
+  addScene({duration:10});
+  setCanvasSize();renderScenes();renderAssets();updateDurationLabels();
+})();
+</script>
 </body>
 </html>
