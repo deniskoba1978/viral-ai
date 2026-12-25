@@ -1,349 +1,231 @@
-// ViralAI Studio PRO — сервер оплаты услуг в FRS (Jetton, TON mainnet)
-// Node.js 18+ | npm i express @ton/core @ton/crypto
-// Переменные окружения: ADMIN_KEY (обязательно, от 16 символов), TONCENTER_API_KEY (желательно), PORT
 'use strict';
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { Address, beginCell, toNano } = require('@ton/core');
 
-const express = require('express');
-const crypto = require('crypto');
-const fs = require('fs');
-const path = require('path');
-const { Address, Cell, beginCell, toNano } = require('@ton/core');
-
-const PORT = Number(process.env.PORT) || 3000;
+const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
+const PORT = Number(process.env.PORT) || 8080;
+const TONCENTER = process.env.TONCENTER_URL || 'https://toncenter.com/api/v3';
+const STONFI = process.env.STONFI_URL || 'https://api.ston.fi';
+const API_KEY = process.env.TONCENTER_API_KEY || '';
 const ADMIN_KEY = process.env.ADMIN_KEY || '';
-const TONCENTER_KEY = process.env.TONCENTER_API_KEY || '';
-const TONCENTER = 'https://toncenter.com/api/v3';
-const GECKO = 'https://api.geckoterminal.com/api/v2';
+const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || '';
 
-const CONFIG_FILE = path.join(__dirname, 'config.json');
-const ORDERS_FILE = path.join(__dirname, 'orders.json');
-const INDEX_FILE = path.join(__dirname, 'index.html');
+const owner = Address.parse(config.ownerWallet);
+const master = Address.parse(config.jettonMaster);
+const isFixed = p => /^\d+(\.\d+)?$/.test(String(p.priceFrs)) && Number(p.priceFrs) > 0;
+const plans = config.plans.filter(p => isFixed(p) || Number(p.priceUsd) > 0);
+let decimals = null;
 
-const ORDER_TTL = 15 * 60;                 // сек: срок на оплату
-const INDEX_GRACE = 10 * 60;               // сек: запас на задержку индексации
-const GAS_TON = toNano('0.06');            // TON на комиссии (излишек возвращается)
-const FORWARD_TON = toNano('0.01');        // чтобы получатель получил уведомление
-const OP_JETTON_TRANSFER = 0x0f8a7ea5;     // TEP-74
-
-if (ADMIN_KEY.length < 16) {
-  console.error('Задайте ADMIN_KEY длиной не меньше 16 символов');
-  process.exit(1);
+// No database: each order is a signed token kept by the buyer, and the blockchain is the record of payment.
+// This lets the server run on free hosting that erases files on restart.
+if (ADMIN_KEY.length < 16) { console.error('Задайте переменную ADMIN_KEY длиной от 16 символов.'); process.exit(1); }
+const signature = data => crypto.createHmac('sha256', ADMIN_KEY).update('order:' + data).digest('base64url');
+function sign(order) {
+  const data = Buffer.from(JSON.stringify(order)).toString('base64url');
+  return data + '.' + signature(data);
 }
-
-// ---------- Ошибки и файлы ----------
-class HttpError extends Error {
-  constructor(status, message) { super(message); this.status = status; }
+function unsign(token) {
+  const [data, mac] = String(token).split('.');
+  const good = Buffer.from(signature(data || ''));
+  const given = Buffer.from(mac || '');
+  if (good.length !== given.length || !crypto.timingSafeEqual(good, given)) return null;
+  return JSON.parse(Buffer.from(data, 'base64url').toString());
 }
+const paid = new Map(); // order id -> payment time, only to spare toncenter requests
 
-function writeJson(file, data) {
-  const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
-  fs.renameSync(tmp, file);                // атомарная замена
-}
-
-// ---------- Конфиг ----------
-// rateUsdLimits: { "min": 0.0001, "max": 10 } — допустимая цена 1 FRS в USD
-// plans: [{ "id": "pro", "title": "PRO", "priceUsd": 5 }]
-function validateConfig(c) {
-  Address.parse(c.ownerWallet);
-  Address.parse(c.frsJettonMaster);
-  const l = c.rateUsdLimits;
-  if (!l || !(l.min > 0) || !(l.max >= l.min)) throw new Error('rateUsdLimits: нужно 0 < min <= max');
-  if (!Array.isArray(c.plans) || !c.plans.length) throw new Error('plans: нужен непустой массив');
-  const ids = new Set();
-  for (const p of c.plans) {
-    if (!p || typeof p.id !== 'string' || !p.id || ids.has(p.id)) throw new Error('plans: id пустой или повторяется');
-    if (!Number.isFinite(p.priceUsd) || p.priceUsd <= 0) throw new Error(`plans.${p.id}: priceUsd должен быть > 0`);
-    ids.add(p.id);
-  }
-  return c;
-}
-
-let config = validateConfig(JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')));
-
-// ---------- Заказы ----------
-// Ошибка чтения повреждённого файла намеренно останавливает запуск, чтобы не затереть оплаты
-const orders = new Map(
-  fs.existsSync(ORDERS_FILE)
-    ? JSON.parse(fs.readFileSync(ORDERS_FILE, 'utf8')).map((o) => [o.orderId, o])
-    : []
-);
-const saveOrders = () => writeJson(ORDERS_FILE, [...orders.values()]);
-const now = () => Math.floor(Date.now() / 1000);
-
-// ---------- Внешние API ----------
-async function getJson(url, headers = {}) {
-  let res;
-  try {
-    res = await fetch(url, { headers: { accept: 'application/json', ...headers }, signal: AbortSignal.timeout(10_000) });
-  } catch {
-    throw new HttpError(502, 'Внешний API недоступен, повторите позже');
-  }
-  if (!res.ok) {
-    console.error('API', res.status, url.split('?')[0]);
-    throw new HttpError(502, res.status === 429 ? 'Превышен лимит API, повторите позже' : 'Ошибка внешнего API');
-  }
-  return res.json();
-}
-
-// Запросы к TonCenter идут по очереди: без ключа лимит 1 запрос/с
+// toncenter allows about 1 request per second without a key, so requests are queued.
 let queue = Promise.resolve();
-function toncenter(endpoint, params) {
-  const url = `${TONCENTER}${endpoint}?${new URLSearchParams(params)}`;
-  const run = queue.then(() => getJson(url, TONCENTER_KEY ? { 'X-API-Key': TONCENTER_KEY } : {}));
-  const pause = TONCENTER_KEY ? 120 : 1100;
-  queue = run.catch(() => {}).then(() => new Promise((r) => setTimeout(r, pause)));
+function chain(endpoint, params) {
+  const url = `${TONCENTER}/${endpoint}?${new URLSearchParams(params)}`;
+  const run = queue.then(async () => {
+    const res = await fetch(url, { headers: API_KEY ? { 'X-API-Key': API_KEY } : {}, signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error(`toncenter ${res.status}`);
+    return res.json();
+  });
+  queue = run.catch(() => {}).then(() => new Promise(r => setTimeout(r, API_KEY ? 120 : 1100)));
   return run;
 }
 
-let rateCache = null;
+async function getDecimals() {
+  if (decimals !== null) return decimals;
+  let value = process.env.FRS_DECIMALS;
+  if (value === undefined) {
+    const data = await chain('jetton/masters', { address: master.toString(), limit: 1 });
+    value = data.jetton_masters?.[0]?.jetton_content?.decimals;
+  }
+  if (!/^\d{1,2}$/.test(String(value))) throw new Error('Не удалось узнать decimals токена FRS. Задайте переменную FRS_DECIMALS.');
+  decimals = Number(value);
+  return decimals;
+}
+
+function toUnits(amount, d) {
+  const [whole, frac = ''] = String(amount).split('.');
+  if (frac.length > d) throw new Error('В цене больше знаков после точки, чем у токена.');
+  return BigInt(whole + frac.padEnd(d, '0'));
+}
+
+// FRS price in USD from STON.fi, cached for one minute.
+let rate = { value: 0, at: 0 };
 async function getRate() {
-  if (!rateCache || Date.now() - rateCache.at > 60_000) {
-    const master = Address.parse(config.frsJettonMaster).toString();
-    const data = await getJson(`${GECKO}/networks/ton/tokens/${master}`);
-    const a = data?.data?.attributes || {};
-    const usd = Number(a.price_usd);
-    const decimals = Number(a.decimals ?? NaN);
-    if (!(usd > 0) || !Number.isInteger(decimals) || decimals < 0 || decimals > 18) {
-      throw new HttpError(503, 'Курс FRS сейчас недоступен');
-    }
-    rateCache = { at: Date.now(), usd, decimals };
+  if (Date.now() - rate.at < 60000) return rate.value;
+  const res = await fetch(`${STONFI}/v1/assets/${master.toString()}`, { signal: AbortSignal.timeout(10000) });
+  const value = res.ok ? Number((await res.json()).asset?.dex_price_usd) : NaN;
+  const { min, max } = config.rateUsdLimits || {};
+  // A thin pool can be pushed up or down, so an unusual rate pauses payments.
+  if (!(value > 0) || !Number.isFinite(value) || (min && value < min) || (max && value > max)) {
+    console.warn('Курс FRS недоступен или вне границ:', res.status, value);
+    throw Object.assign(new Error('Курс FRS сейчас недоступен. Попробуйте позже.'), { status: 503 });
   }
-  // Курс вне коридора не подрезаем, а останавливаем продажи: защита от манипуляции пулом
-  const { min, max } = config.rateUsdLimits;
-  if (rateCache.usd < min || rateCache.usd > max) throw new HttpError(503, 'Курс FRS вне допустимых пределов');
-  return rateCache;
+  rate = { value, at: Date.now() };
+  return value;
 }
 
-async function getJettonWallet(owner) {
-  const data = await toncenter('/jetton/wallets', {
-    owner_address: owner.toRawString(),
-    jetton_address: Address.parse(config.frsJettonMaster).toRawString(),
-    limit: '1',
-  });
-  const w = data.jetton_wallets?.[0];
-  if (!w) throw new HttpError(402, 'На этом кошельке нет FRS');
-  return { address: Address.parse(w.address), balance: BigInt(w.balance) };
+// A fixed priceFrs wins; otherwise the USD price is converted and rounded up.
+async function priceInFrs(plan, d) {
+  if (isFixed(plan)) return String(plan.priceFrs);
+  const digits = Math.min(2, d), step = 10 ** digits;
+  return (Math.ceil(Number(plan.priceUsd) / await getRate() * step) / step).toFixed(digits);
 }
 
-// USD -> минимальные единицы FRS, округление вверх
-function toUnits(priceUsd, rateUsd, decimals) {
-  const [int, frac = ''] = (priceUsd / rateUsd).toFixed(decimals).split('.');
-  return BigInt(int + frac.padEnd(decimals, '0')) + 1n;
-}
+const same = (value, address) => { try { return Address.parse(value).equals(address); } catch { return false; } };
 
-function buildPayload({ queryId, amount, destination, responseTo, comment }) {
-  const forward = beginCell().storeUint(0, 32).storeStringTail(comment).endCell();
-  return beginCell()
-    .storeUint(OP_JETTON_TRANSFER, 32)
-    .storeUint(queryId, 64)
-    .storeCoins(amount)
-    .storeAddress(destination)
-    .storeAddress(responseTo)
-    .storeBit(false)                 // custom_payload отсутствует
-    .storeCoins(FORWARD_TON)
-    .storeBit(true).storeRef(forward)
-    .endCell()
-    .toBoc()
-    .toString('base64');
-}
+async function createOrder(wallet, planId) {
+  const plan = plans.find(p => p.id === planId);
+  if (!plan) throw Object.assign(new Error('Тариф не найден.'), { status: 400 });
+  let buyer;
+  try { buyer = Address.parse(wallet); } catch { throw Object.assign(new Error('Неверный адрес кошелька.'), { status: 400 }); }
+  const d = await getDecimals();
+  const price = await priceInFrs(plan, d);
+  const units = toUnits(price, d);
 
-// ---------- Проверка оплаты ----------
-const same = (a, b) => { try { return Address.parse(a).equals(Address.parse(b)); } catch { return false; } };
-
-function commentOf(base64) {
-  try {
-    const s = Cell.fromBase64(base64).beginParse();
-    return s.loadUint(32) === 0 ? s.loadStringTail() : null;
-  } catch { return null; }
-}
-
-async function findPayment(order) {
-  const used = new Set([...orders.values()].map((o) => o.txHash).filter(Boolean));
-  for (let offset = 0; offset < 1000; offset += 100) {
-    const data = await toncenter('/jetton/transfers', {
-      owner_address: order.destination,
-      jetton_master: order.jettonMaster,
-      direction: 'in',
-      start_utime: String(order.createdAt - 60),
-      end_utime: String(order.expiresAt + 60),
-      limit: '100',
-      offset: String(offset),
-      sort: 'desc',
-    });
-    const list = data.jetton_transfers || [];
-    const hit = list.find((t) =>
-      t.transaction_aborted === false &&
-      String(t.query_id) === order.queryId &&
-      commentOf(t.forward_payload) === order.orderId &&
-      same(t.source, order.wallet) &&
-      same(t.destination, order.destination) &&
-      same(t.jetton_master, order.jettonMaster) &&
-      BigInt(t.amount) >= BigInt(order.amount) &&
-      !used.has(t.transaction_hash)
-    );
-    if (hit) return hit;
-    if (list.length < 100) break;
-  }
-  return null;
-}
-
-const publicOrder = (o) => ({
-  orderId: o.orderId, planId: o.planId, status: o.status, amount: o.amount,
-  expiresAt: o.expiresAt, paidAt: o.paidAt, txHash: o.txHash,
-});
-
-// ---------- Сервер ----------
-const app = express();
-app.disable('x-powered-by');
-app.use(express.json({ limit: '32kb' }));
-
-const route = (fn) => (req, res, next) => Promise.resolve(fn(req, res)).catch(next);
-
-// Простой лимит по IP (в памяти)
-function limit(max, windowMs) {
-  const hits = new Map();
-  setInterval(() => hits.clear(), windowMs).unref();
-  return (req, res, next) => {
-    const n = (hits.get(req.ip) || 0) + 1;
-    hits.set(req.ip, n);
-    if (n > max) return res.status(429).json({ error: 'Слишком много запросов' });
-    next();
-  };
-}
-
-// Отдаём только index.html: config.json и orders.json не должны быть доступны по HTTP
-app.get(['/', '/index.html'], (req, res) => res.sendFile(INDEX_FILE));
-
-app.get('/api/plans', route(async (req, res) => {
-  let rate = null;
-  try { rate = await getRate(); } catch (e) { if (!(e instanceof HttpError)) throw e; }
-  res.json({
-    rateUsd: rate?.usd ?? null,
-    decimals: rate?.decimals ?? null,
-    plans: config.plans.map((p) => ({
-      ...p,
-      amount: rate ? toUnits(p.priceUsd, rate.usd, rate.decimals).toString() : null,
-    })),
-  });
-}));
-
-app.post('/api/admin', limit(20, 60_000), route(async (req, res) => {
-  const hash = (s) => crypto.createHash('sha256').update(String(s)).digest();
-  if (!crypto.timingSafeEqual(hash(req.get('x-admin-key') || ''), hash(ADMIN_KEY))) {
-    throw new HttpError(401, 'Неверный ключ');
-  }
-  const { action } = req.body || {};
-
-  if (action === 'config') return res.json(config);
-  if (action === 'orders') return res.json([...orders.values()].slice(-200).map(publicOrder));
-
-  if (action === 'update') {
-    // Кошелёк и токен через API не меняются намеренно: только правкой файла
-    const { plans, rateUsdLimits } = req.body;
-    let next;
-    try {
-      next = validateConfig({ ...config, ...(plans && { plans }), ...(rateUsdLimits && { rateUsdLimits }) });
-    } catch (e) { throw new HttpError(400, e.message); }
-    writeJson(CONFIG_FILE, next);
-    config = next;
-    return res.json(config);
+  const data = await chain('jetton/wallets', { owner_address: buyer.toString(), jetton_address: master.toString(), limit: 1 });
+  const jettonWallet = data.jetton_wallets?.[0];
+  if (!jettonWallet || BigInt(jettonWallet.balance) < units) {
+    throw Object.assign(new Error(`Недостаточно FRS: нужно ${price}. Купите FRS через STON.fi.`), { status: 402 });
   }
 
-  if (action === 'grant') {
-    // Бесплатный доступ (например, автору)
-    const plan = config.plans.find((p) => p.id === req.body.planId);
-    if (!plan) throw new HttpError(400, 'Неизвестный тариф');
-    const order = {
-      orderId: crypto.randomUUID(), planId: plan.id, status: 'paid', free: true,
-      amount: '0', createdAt: now(), expiresAt: now(), paidAt: now(),
-    };
-    orders.set(order.orderId, order);
-    saveOrders();
-    return res.json(publicOrder(order));
-  }
-
-  throw new HttpError(400, 'action: config | orders | update | grant');
-}));
-
-app.post('/api/order', limit(10, 60_000), route(async (req, res) => {
-  const { planId, wallet } = req.body || {};
-  const plan = config.plans.find((p) => p.id === planId);
-  if (!plan) throw new HttpError(400, 'Неизвестный тариф');
-  let sender;
-  try { sender = Address.parse(wallet); } catch { throw new HttpError(400, 'Неверный адрес кошелька'); }
-
-  const owner = Address.parse(config.ownerWallet);
-  const rate = await getRate();
-  const amount = toUnits(plan.priceUsd, rate.usd, rate.decimals);
-  const jw = await getJettonWallet(sender);
-  if (jw.balance < amount) throw new HttpError(402, 'Недостаточно FRS');
-
-  const orderId = crypto.randomUUID();
+  const now = Math.floor(Date.now() / 1000);
+  const id = crypto.randomBytes(12).toString('hex');
   const queryId = crypto.randomBytes(8).readBigUInt64BE() >> 1n;
-  const createdAt = now();
-  const order = {
-    orderId, planId: plan.id, status: 'pending',
-    wallet: sender.toRawString(),
-    destination: owner.toRawString(),
-    jettonMaster: Address.parse(config.frsJettonMaster).toRawString(),
-    amount: amount.toString(), queryId: queryId.toString(),
-    createdAt, expiresAt: createdAt + ORDER_TTL,
-  };
-  orders.set(orderId, order);
-  saveOrders();
+  const secret = sign({ id, buyer: buyer.toRawString(), days: plan.days, units: units.toString(), queryId: queryId.toString(), createdAt: now });
 
-  res.status(201).json({
-    ...publicOrder(order),
-    // Готовый объект для tonConnectUI.sendTransaction()
+  // TEP-74 jetton transfer with a text comment.
+  const comment = beginCell().storeUint(0, 32).storeStringTail('ViralAI ' + id).endCell();
+  const body = beginCell()
+    .storeUint(0x0f8a7ea5, 32)
+    .storeUint(queryId, 64)
+    .storeCoins(units)
+    .storeAddress(owner)
+    .storeAddress(buyer)          // unused TON comes back to the buyer
+    .storeBit(false)
+    .storeCoins(1n)
+    .storeBit(true).storeRef(comment)
+    .endCell();
+
+  return {
+    orderId: id,
+    secret,
+    price,
     transaction: {
-      validUntil: order.expiresAt - 60,
+      validUntil: now + 600,
       network: '-239',
-      from: order.wallet,
-      messages: [{
-        address: jw.address.toString({ bounceable: true }),
-        amount: GAS_TON.toString(),
-        payload: buildPayload({ queryId, amount, destination: owner, responseTo: sender, comment: orderId }),
-      }],
-    },
-  });
-}));
-
-const checks = new Map();   // orderId -> { at, promise }: не чаще раза в 5 с
-app.get('/api/order/:orderId', limit(60, 60_000), route(async (req, res) => {
-  const order = orders.get(req.params.orderId);
-  if (!order) throw new HttpError(404, 'Заказ не найден');
-
-  if (order.status === 'pending') {
-    let check = checks.get(order.orderId);
-    if (!check || Date.now() - check.at > 5000) {
-      check = {
-        at: Date.now(),
-        promise: findPayment(order).then((tx) => {
-          if (tx && order.status === 'pending') {
-            // Между поиском и записью нет await, один перевод не зачтётся дважды
-            if ([...orders.values()].some((o) => o.txHash === tx.transaction_hash)) return;
-            Object.assign(order, { status: 'paid', paidAt: tx.transaction_now, txHash: tx.transaction_hash });
-            saveOrders();
-          } else if (!tx && now() > order.expiresAt + INDEX_GRACE) {
-            order.status = 'expired';
-            saveOrders();
-          }
-        }),
-      };
-      checks.set(order.orderId, check);
-      check.promise.catch(() => checks.delete(order.orderId));
+      messages: [{ address: Address.parse(jettonWallet.address).toString(), amount: toNano('0.05').toString(), payload: body.toBoc().toString('base64') }]
     }
-    await check.promise;
-    if (order.status !== 'pending') checks.delete(order.orderId);
+  };
+}
+
+async function checkPayment(order) {
+  if (paid.has(order.id)) return paid.get(order.id);
+  const buyer = Address.parse(order.buyer);
+  const data = await chain('jetton/transfers', {
+    owner_address: buyer.toString(), direction: 'out', jetton_master: master.toString(),
+    start_utime: order.createdAt - 60, limit: 100
+  });
+  const hit = (data.jetton_transfers || []).find(t =>
+    t.transaction_aborted === false &&
+    same(t.jetton_master, master) &&
+    same(t.source, buyer) &&
+    same(t.destination, owner) &&
+    String(t.query_id) === order.queryId &&
+    BigInt(t.amount) >= BigInt(order.units));
+  if (!hit) return 0;
+  // Reject a transfer that started but failed further along the chain.
+  const actions = await chain('actions', { trace_id: hit.trace_id, limit: 50 });
+  if ((actions.actions || []).some(a => a.type === 'jetton_transfer' && a.success === false)) return 0;
+  // The term starts at the time recorded in the blockchain, so it survives restarts.
+  paid.set(order.id, Number(hit.transaction_now));
+  return paid.get(order.id);
+}
+
+function send(res, status, data) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(data));
+}
+
+async function readBody(req) {
+  let raw = '';
+  for await (const chunk of req) { raw += chunk; if (raw.length > 4096) throw Object.assign(new Error('Слишком большой запрос.'), { status: 413 }); }
+  try { return JSON.parse(raw || '{}') || {}; } catch { throw Object.assign(new Error('Неверный JSON.'), { status: 400 }); }
+}
+
+const hits = new Map();
+setInterval(() => hits.clear(), 60000).unref();
+function limit(req, kind, max) {
+  const key = kind + req.socket.remoteAddress;
+  hits.set(key, (hits.get(key) || 0) + 1);
+  if (hits.get(key) > max) throw Object.assign(new Error('Слишком много запросов, подождите минуту.'), { status: 429 });
+}
+
+async function handle(req, res) {
+  const url = new URL(req.url, 'http://localhost');
+  if (ALLOWED_ORIGIN) {
+    res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   }
-  res.json(publicOrder(order));
-}));
+  if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    return fs.createReadStream(path.join(__dirname, 'index.html')).pipe(res);
+  }
+  if (req.method === 'GET' && url.pathname === '/api/plans') {
+    const list = [];
+    for (const plan of plans) {
+      const priceFrs = await getDecimals().then(d => priceInFrs(plan, d)).catch(() => null);
+      list.push({ id: plan.id, title: plan.title, days: plan.days, priceUsd: isFixed(plan) ? null : plan.priceUsd, priceFrs });
+    }
+    return send(res, 200, { plans: list });
+  }
+  if (req.method === 'POST' && url.pathname === '/api/order') {
+    limit(req, 'order', 10);
+    const { wallet, planId } = await readBody(req);
+    return send(res, 200, await createOrder(String(wallet || ''), String(planId || '')));
+  }
+  const match = url.pathname.match(/^\/api\/order\/([a-f0-9]{24})$/);
+  if (req.method === 'GET' && match) {
+    limit(req, 'check', 60);
+    const order = unsign((req.headers.authorization || '').replace(/^Bearer /, ''));
+    if (!order || order.id !== match[1]) return send(res, 404, { error: 'Заказ не найден.' });
+    const paidAt = await checkPayment(order);
+    const expiresAt = paidAt ? paidAt + order.days * 86400 : 0;
+    return send(res, 200, { paid: Boolean(paidAt), expiresAt, active: expiresAt > Date.now() / 1000 });
+  }
+  if (req.method === 'POST' && url.pathname === '/api/admin') {
+    limit(req, 'admin', 5);
+    const { key } = await readBody(req);
+    const hash = v => crypto.createHash('sha256').update(String(v)).digest();
+    if (!crypto.timingSafeEqual(hash(key), hash(ADMIN_KEY))) return send(res, 403, { error: 'Неверный ключ автора.' });
+    return send(res, 200, { admin: true });
+  }
+  send(res, 404, { error: 'Не найдено.' });
+}
 
-app.use((err, req, res, next) => {
-  const status = err.status || 500;
-  if (status === 500) console.error(err);
-  res.status(status).json({ error: status === 500 ? 'Внутренняя ошибка' : err.message });
+http.createServer((req, res) => handle(req, res).catch(err => {
+  if (!err.status) console.error(err);
+  send(res, err.status || 502, { error: err.status ? err.message : 'Сервер не смог обратиться к блокчейну. Повторите позже.' });
+})).listen(PORT, () => {
+  console.log(`ViralAI Studio: http://localhost:${PORT}`);
+  if (!plans.length) console.warn('ВНИМАНИЕ: в config.json не заданы цены (priceUsd или priceFrs). Оплата отключена.');
 });
-
-app.listen(PORT, () => console.log(`http://localhost:${PORT}`));
