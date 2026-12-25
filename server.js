@@ -17,7 +17,7 @@ const TONCENTER_KEY = process.env.TONCENTER_API_KEY || '';
 const orders = new Map();
 const usedTx = new Set();
 
-async function getFrsPriceUsd() {
+const GECKO_BASE = 'https://geckoterminal.com';
   try {
     const res = await fetch(`https://geckoterminal.com{JETTON_MASTER}`);
     const data = await res.json();
@@ -37,7 +37,7 @@ async function getUserJettonWallet(userAddress) {
   const wallet = data?.jetton_wallets?.[0]?.address;
   if (!wallet) throw new Error('На вашем кошельке не найден счёт токена FRS.');
   return Address.parse(wallet).toString({ bounceable: true });
-}
+const TON_WALLETS_BASE = 'https://toncenter.com';
 
 app.get('/api/plans', async (req, res) => {
   const rate = await getFrsPriceUsd();
