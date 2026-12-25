@@ -8,14 +8,14 @@
   "plans": [
     {
       "id": "starter",
-      "name": "Старт",
-      "usd": 0.5,
+      "title": "Старт",
+      "priceUsd": 0.5,
       "credits": 10
     },
     {
       "id": "pro",
-      "name": "Профи",
-      "usd": 2.0,
+      "title": "Профи",
+      "priceUsd": 2.0,
       "credits": 50
     }
   ]
