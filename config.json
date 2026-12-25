@@ -1,9 +1,0 @@
-{
-  "ownerWallet": "UQAS3rYRaSgvySOkxJ-kxIsR-EZ_Sc5sm0fLukrHIw0U9QOW",
-  "jettonMaster": "EQBbPTzRsFYRUggAHCCshHB5Geq3hL81irZXp76_CTH7J-FR",
-  "rateUsdLimits": { "min": 0.00012, "max": 0.00049 },
-  "plans": [
-    { "id": "day", "title": "Доступ на 1 день", "days": 1, "priceUsd": 0.99 },
-    { "id": "month", "title": "Подписка на 30 дней", "days": 30, "priceUsd": 4.99 }
-  ]
-}
