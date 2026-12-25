@@ -3,46 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { Address, beginCell } = require('@ton/core');
-
 const app = express();
-app.use(express.json());
-app.use(express.static(__dirname));
 
-const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
-const OWNER_WALLET = config.ownerWallet.trim();
-const JETTON_MASTER = config.frsJettonMaster.trim();
-const ADMIN_KEY = process.env.ADMIN_KEY || 'frs777';
-const TONCENTER_KEY = process.env.TONCENTER_API_KEY || '';
-
-const orders = new Map();
-const usedTx = new Set();
-
-const GECKO_BASE = 'https://geckoterminal.com';
-  try {
-    const res = await fetch(`https://geckoterminal.com{JETTON_MASTER}`);
-    const data = await res.json();
-    const price = Number(data?.data?.attributes?.price_usd);
-    if (price > 0) {
-      return Math.min(config.rateUsdLimits.max, Math.max(config.rateUsdLimits.min, price));
-    }
-  } catch (_) {}
-  return config.rateUsdLimits.min;
-}
-
-async function getUserJettonWallet(userAddress) {
-  const headers = TONCENTER_KEY ? { 'X-API-Key': TONCENTER_KEY } : {};
-  const url = `https://toncenter.com{encodeURIComponent(userAddress)}&jetton_address=${encodeURIComponent(JETTON_MASTER)}`;
-  const res = await fetch(url, { headers });
-  const data = await res.json();
-  const wallet = data?.jetton_wallets?.[0]?.address;
-  if (!wallet) throw new Error('На вашем кошельке не найден счёт токена FRS.');
-  return Address.parse(wallet).toString({ bounceable: true });
-const TON_WALLETS_BASE = 'https://toncenter.com';
-
-app.get('/api/plans', async (req, res) => {
-  const rate = await getFrsPriceUsd();
-  const plans = config.plans.map(p => ({
-    id: p.id.trim(),
     title: p.name.trim(),
     priceUsd: p.usd,
     priceFrs: Math.ceil(p.usd / rate)
