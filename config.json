@@ -7,15 +7,9 @@
   },
   "plans": [
     {
-      "id": "starter",
-      "title": "Старт",
-      "priceUsd": 0.5,
-      "days": 30
-    },
-    {
       "id": "pro",
-      "title": "Профи",
-      "priceUsd": 2.0,
+      "title": "ViralAI Studio PRO",
+      "priceUsd": 19.99,
       "days": 30
     }
   ]
