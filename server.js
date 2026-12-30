@@ -34,6 +34,9 @@ function unsign(token) {
   if (good.length !== given.length || !crypto.timingSafeEqual(good, given)) return null;
   return JSON.parse(Buffer.from(data, 'base64url').toString());
 }
+const TRIAL_DAYS = Number(config.trialDays) || 30;
+// The trial is a signed token kept in the browser, like the orders: no database needed.
+const trialState = start => ({ expiresAt: start + TRIAL_DAYS * 86400, active: start + TRIAL_DAYS * 86400 > Date.now() / 1000 });
 const paid = new Map(); // order id -> payment time, only to spare toncenter requests
 
 // toncenter allows about 1 request per second without a key, so requests are queued.
@@ -174,7 +177,9 @@ async function readBody(req) {
 const hits = new Map();
 setInterval(() => hits.clear(), 60000).unref();
 function limit(req, kind, max) {
-  const key = kind + req.socket.remoteAddress;
+  // Behind Render's proxy the socket address is the same for everybody.
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress;
+  const key = kind + ip;
   hits.set(key, (hits.get(key) || 0) + 1);
   if (hits.get(key) > max) throw Object.assign(new Error('Слишком много запросов, подождите минуту.'), { status: 429 });
 }
@@ -190,6 +195,25 @@ async function handle(req, res) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     return fs.createReadStream(path.join(__dirname, 'index.html')).pipe(res);
   }
+  if (req.method === 'GET' && url.pathname === '/legal.html') {
+    const page = fs.readFileSync(path.join(__dirname, 'legal.html'));
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    return res.end(page);
+  }
+  if (req.method === 'POST' && url.pathname === '/api/trial') {
+    limit(req, 'trial', 5);
+    const { agree } = await readBody(req);
+    if (agree !== true) return send(res, 400, { error: 'Нужно принять условия.' });
+    const start = Math.floor(Date.now() / 1000);
+    console.log('CONSENT trial', new Date().toISOString());
+    return send(res, 200, { token: sign({ kind: 'trial', start }), ...trialState(start) });
+  }
+  if (req.method === 'GET' && url.pathname === '/api/trial') {
+    limit(req, 'trialcheck', 60);
+    const trial = unsign((req.headers.authorization || '').replace(/^Bearer /, ''));
+    if (!trial || trial.kind !== 'trial') return send(res, 404, { error: 'Пробный период не найден.' });
+    return send(res, 200, trialState(trial.start));
+  }
   if (req.method === 'GET' && url.pathname === '/api/plans') {
     const list = [];
     for (const plan of plans) {
@@ -200,7 +224,11 @@ async function handle(req, res) {
   }
   if (req.method === 'POST' && url.pathname === '/api/order') {
     limit(req, 'order', 10);
-    const { wallet, planId } = await readBody(req);
+    // Crypto payments stay off unless config.json sets "frsPayments": true.
+    if (config.frsPayments !== true) return send(res, 503, { error: 'Оплата пока не подключена.' });
+    const { wallet, planId, agree, startNow } = await readBody(req);
+    if (agree !== true || startNow !== true) return send(res, 400, { error: 'Отметьте оба согласия перед оплатой.' });
+    console.log('CONSENT order', new Date().toISOString(), String(wallet).slice(0, 70));
     return send(res, 200, await createOrder(String(wallet || ''), String(planId || '')));
   }
   const match = url.pathname.match(/^\/api\/order\/([a-f0-9]{24})$/);
@@ -210,7 +238,7 @@ async function handle(req, res) {
     if (!order || order.id !== match[1]) return send(res, 404, { error: 'Заказ не найден.' });
     const paidAt = await checkPayment(order);
     const expiresAt = paidAt ? paidAt + order.days * 86400 : 0;
-    return send(res, 200, { paid: Boolean(paidAt), expiresAt, active: expiresAt > Date.now() / 1000 });
+    return send(res, 200, { paid: Boolean(paidAt), paidAt, days: order.days, expiresAt, active: expiresAt > Date.now() / 1000 });
   }
   if (req.method === 'POST' && url.pathname === '/api/admin') {
     limit(req, 'admin', 5);
