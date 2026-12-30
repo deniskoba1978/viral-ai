@@ -121,12 +121,18 @@
         <p class="small" style="margin-top:10px">Логотип, титры, изображения и эффекты движения будут включены в итоговую запись.</p>
       </section>
       <section class="card">
-        <h3>Оплата в FRS</h3>
-        <p class="small">Услуги студии оплачиваются токеном FRS. TON нужен только для комиссии сети (до 0.05 TON, остаток вернётся).</p>
+        <h3>Подписка PRO</h3>
+        <p class="small">Оплата подписки в гривне скоро будет подключена. Сейчас доступен бесплатный период.</p>
         <p class="small" id="walletStatus" style="overflow-wrap:anywhere">Кошелёк не подключён.</p>
         <p class="status" id="accessStatus" role="status"></p>
-        <label for="planSelect">Тариф</label><select id="planSelect"></select>
-        <button class="gold" id="payFrs" style="width:100%;margin-top:10px" disabled>💎 Оплатить FRS</button>
+        <div id="trialBox">
+          <button class="primary" id="startTrial" style="width:100%" disabled>🎁 Начать 30 дней бесплатно</button>
+          <p class="small">Карта и кошелёк не нужны, автосписаний нет. Дальше PRO: эквивалент $19.99 в гривне за 30 дней.</p>
+        </div>
+        <label class="inline"><input type="checkbox" id="agree"><span>Принимаю <a href="/legal.html" target="_blank" style="color:#73c9f5">условия, политику конфиденциальности и правила возврата</a></span></label>
+        <label class="inline hidden"><input type="checkbox" id="startNow"><span>Для оплаты: прошу открыть платный доступ сразу и понимаю, что после начала пользования теряю право отказа без причины в течение 14 дней</span></label>
+        <label for="planSelect" class="hidden">Тариф</label><select id="planSelect" class="hidden"></select>
+        <button class="gold hidden" id="payFrs" style="width:100%;margin-top:10px" disabled>💎 Оплатить FRS</button>
         <p class="status" id="paymentStatus" role="status"></p>
         <div class="button-row">
           <a class="gold" style="display:block;text-align:center;text-decoration:none;padding:10px;border-radius:10px;background:var(--gold);color:#211706;font-weight:700;flex:1" href="https://app.ston.fi/swap?chartVisible=true&chartInterval=1w&ft=GRAM&tt=EQBbPTzRsFYRUggAHCCshHB5Geq3hL81irZXp76_CTH7J-FR" target="_blank" rel="noopener noreferrer">Купить FRS через STON.fi</a>
@@ -144,7 +150,7 @@
       </section>
     </aside>
   </section>
-  <footer class="footer">ViralAI Studio PRO · AI video clips · AI voice · FRS Token on TON</footer>
+  <footer class="footer">ViralAI Studio PRO · AI video clips · AI voice · FRS Token on TON<br><a href="/legal.html" target="_blank">Пользовательское соглашение · Подписка · Возврат средств · Конфиденциальность</a></footer>
 </div>
 
 <script>
@@ -898,13 +904,14 @@
   $('exportBtn').addEventListener('click',exportVideo);
 
   // Payments in FRS. The server builds the jetton transfer and verifies it on-chain.
-  let paidUntil = 0, isAuthor = false, paying = false;
+  let paidUntil = 0, trialUntil = 0, isAuthor = false, paying = false;
+  const payments = new Map();
   const store = {
     get(area, key) { try { return window[area].getItem(key); } catch (_) { return null; } },
     set(area, key, value) { try { window[area].setItem(key, value); } catch (_) {} }
   };
   const readOrders = () => { try { return JSON.parse(store.get('localStorage','frsOrders')) || []; } catch (_) { return []; } };
-  const hasAccess = () => !paymentsOn || isAuthor || paidUntil > Date.now() / 1000;
+  const hasAccess = () => !paymentsOn || isAuthor || Math.max(paidUntil, trialUntil) > Date.now() / 1000;
 
   async function api(path, options = {}) {
     const res = await fetch(API + path, options);
@@ -916,14 +923,21 @@
 
   function renderAccess() {
     $('accessStatus').textContent = !paymentsOn ? 'Оплата пока не включена: все функции открыты.' : isAuthor ? 'Режим автора: все функции бесплатно.'
-      : hasAccess() ? 'Доступ оплачен до ' + new Date(paidUntil * 1000).toLocaleString('ru-RU') + '.'
+      : paidUntil > Date.now() / 1000 ? 'Доступ оплачен до ' + new Date(paidUntil * 1000).toLocaleString('ru-RU') + '.'
+      : hasAccess() ? 'Бесплатный период до ' + new Date(trialUntil * 1000).toLocaleString('ru-RU') + '.'
       : 'Платные функции (ИИ-видео, картинки, озвучка, экспорт длиннее 10 минут) закрыты.';
-    $('payFrs').disabled = paying || !currentWallet || !$('planSelect').value;
+    $('payFrs').disabled = paying || !currentWallet || !$('planSelect').value || !$('agree').checked || !$('startNow').checked;
+    $('startTrial').disabled = !$('agree').checked;
+    $('trialBox').classList.toggle('hidden', !paymentsOn || isAuthor || paidUntil > Date.now() / 1000 || Boolean(store.get('localStorage', 'frsTrial')));
   }
 
   async function checkOrder(order) {
     const state = await api('/api/order/' + order.orderId, { headers: { Authorization: 'Bearer ' + order.secret } });
-    if (state.active) paidUntil = Math.max(paidUntil, state.expiresAt);
+    if (state.paid) {
+      // A renewal paid early adds its days after the current period.
+      payments.set(order.orderId, state);
+      paidUntil = [...payments.values()].sort((a, b) => a.paidAt - b.paidAt).reduce((until, p) => Math.max(until, p.paidAt) + p.days * 86400, 0);
+    }
     return state;
   }
 
@@ -941,9 +955,9 @@
     paying = true; renderAccess();
     try {
       $('paymentStatus').textContent = 'Создаю заказ…';
-      const order = await api('/api/order', post({ wallet: currentWallet.account.address, planId: $('planSelect').value }));
+      const order = await api('/api/order', post({ wallet: currentWallet.account.address, planId: $('planSelect').value, agree: $('agree').checked, startNow: $('startNow').checked }));
       // Saved before signing, so a payment is not lost if the page closes.
-      store.set('localStorage', 'frsOrders', JSON.stringify([...readOrders(), { orderId: order.orderId, secret: order.secret }].slice(-10)));
+      store.set('localStorage', 'frsOrders', JSON.stringify([...readOrders(), { orderId: order.orderId, secret: order.secret }].slice(-30)));
       $('paymentStatus').textContent = `Подтвердите в кошельке перевод ${order.price} FRS.`;
       await tonConnect.sendTransaction(order.transaction);
       $('paymentStatus').textContent = 'Перевод отправлен. Жду подтверждения блокчейна…';
@@ -958,13 +972,29 @@
   }
   $('adminLogin').addEventListener('click', () => loginAuthor($('adminKey').value).then(() => { $('adminKey').value = ''; }).catch(err => { $('paymentStatus').textContent = err.message; }));
 
+  async function checkTrial() {
+    const token = store.get('localStorage', 'frsTrial');
+    if (token) trialUntil = (await api('/api/trial', { headers: { Authorization: 'Bearer ' + token } })).expiresAt;
+  }
+  $('startTrial').addEventListener('click', async () => {
+    $('startTrial').disabled = true;
+    try {
+      const trial = await api('/api/trial', post({ agree: $('agree').checked }));
+      store.set('localStorage', 'frsTrial', trial.token);
+      trialUntil = trial.expiresAt; $('paymentStatus').textContent = 'Бесплатный период начался.';
+    } catch (err) { $('paymentStatus').textContent = err.message; }
+    renderAccess();
+  });
+  $('agree').addEventListener('change', renderAccess);
+  $('startNow').addEventListener('change', renderAccess);
+
   // Block paid actions before their own handlers run.
   document.addEventListener('click', e => {
     const id = e.target.closest('button')?.id;
     const paidAction = ['generateSceneVideo','generateAllVideos','generateVoice','makeImage'].includes(id) || (id === 'exportBtn' && getTotalSeconds() > FALLBACK_SECONDS);
     if (!paidAction || hasAccess()) return;
     e.stopPropagation(); e.preventDefault();
-    alert('Это платная функция. Оплатите тариф в FRS в разделе «Оплата в FRS».');
+    alert('Это платная функция. Начните бесплатный период в разделе «Подписка PRO». Оплата в гривне скоро будет подключена.');
     $('payFrs').scrollIntoView({ block: 'center' });
   }, true);
 
@@ -977,6 +1007,7 @@
     } catch (_) { $('paymentStatus').textContent = 'Сервер оплаты недоступен. Запустите сайт через server.js.'; }
     const key = store.get('sessionStorage', 'frsAuthor');
     if (key) await loginAuthor(key).catch(() => {});
+    await checkTrial().catch(() => {});
     renderAccess();
     for (const order of readOrders().reverse()) await checkOrder(order).catch(() => {});
     renderAccess();
